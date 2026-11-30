@@ -61,7 +61,7 @@ Die Widerstände und Kondensatoren sind auf der Platine nummeriert:
 |---|---|---|
 | R1, R2, R3, R4 | 470 Ω | Ausgänge des 2090 → ESP |
 | R5, R6, R7, R8 | 10 kΩ | Pull-down an den freien Eingängen der ODER-Gatter |
-| R9 | 1 kΩ | Buzzer |
+| R9 | 100 Ω - 1 kΩ | Buzzer (je nach gewünschter Lautstärke) |
 | R10 | 220 Ω | Datenleitung der LED-Matrix |
 | C1, C2 | 100 nF | Abblockkondensatoren an 5 V |
 
