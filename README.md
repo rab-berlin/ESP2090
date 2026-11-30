@@ -12,7 +12,7 @@ Vom einfachen Blinklicht über anpassbaren Zufallszahlengenerator, 2095-Tape-Emu
 
 ## Inhalt
 
-- [Materialliste (BOM)](#materialliste-bom)
+- [Materialliste (BOM)](#materialliste-bom) – [Bestückung](#bestückung)
 - [Warum nur, warum?](#warum-nur-warum)
 - [Schaltung](#schaltung) – [Stromversorgung](#stromversorgung)
 - [Schnellstart: Firmware installieren](#schnellstart-firmware-installieren)
@@ -52,6 +52,25 @@ Die Preise sind von AliExpress. Wer das alles frisch ordert, kommt ohne Platine 
 Du kannst natürlich auch ohne IC-Sockel und Buchsenleisten alles direkt auf die Platine löten. Ich persönlich hab´s aber lieber flexibel - versuch mal, einen falsch eingelöteten oder nicht funktionierenden IC wieder auszulöten...
 
 Wer es richtig schön will, druckt sich noch einen passenden Busch-Bauteilträger dazu aus. ~~Daran arbeite ich noch...~~ [SCAD-](https://github.com/rab-berlin/ESP2090/blob/main/3d/ESP2090_mit_Zapfen.scad) und STL-Datei. Zur Befestigung der Platine am Träger brauchst du vier winzige Schrauben M2 und passende Muttern.
+
+### Bestückung
+
+Die Widerstände und Kondensatoren sind auf der Platine nummeriert:
+
+| Platine | Wert | wofür |
+|---|---|---|
+| R1, R2, R3, R4 | 470 Ω | Ausgänge des 2090 → ESP |
+| R5, R6, R7, R8 | 10 kΩ | Pull-down an den freien Eingängen der ODER-Gatter |
+| R9 | 1 kΩ | Buzzer |
+| R10 | 220 Ω | Datenleitung der LED-Matrix |
+| C1, C2 | 100 nF | Abblockkondensatoren an 5 V |
+
+Ein paar Hinweise:
+
+- Bei den beiden ICs (U2 74HCT244, U5 CD4071) auf die Kerbe achten, beim Buzzer auf + und −.
+- Die LED-Matrix kommt an die 3-polige Stiftleiste J1: 5 V, Daten, GND.
+- Die 5-polige Stiftleiste J2 ist für Erweiterungen: 3,3 V, GPIO9, GPIO1, GPIO0, GND. GPIO9 ist der BOOT-Pin des SuperMini – liegt er beim Reset auf Low, startet der ESP im Download-Modus.
+- Vor dem Einsetzen der ICs einmal die 5 V an den Sockeln nachmessen (Pin 20 beim 74HCT244, Pin 14 beim CD4071).
 
 **Nachtrag 11/2026:** Inzwischen gibt es leider neue Zölle auf Lieferungen aus China, und das trifft unser Hobby sehr: 3 Euro pauschal auf jede *Warengruppe*. Widerstände, Kondensatoren, ICs, Steckleisten usw. sind verschiedene Gruppen – also jeweils 3 Euro obendrauf. Bei den Kleinteil-Sortimenten oben ist das schnell mehr als der Warenwert. Man muss abwarten, ob das noch besser wird oder ob andere günstige Bezugsquellen kommen – aber die wenigen Lötkolbenverrückten haben nun mal keine Lobby.
 
