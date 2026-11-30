@@ -67,6 +67,7 @@ Die Widerstände und Kondensatoren sind auf der Platine nummeriert:
 
 Ein paar Hinweise:
 
+- Die HV-Seite ("High voltage") der Levelshifter schaut nach rechts in Richtung Hund, die LV-Seite ("Low voltage") nach links. 
 - Bei den beiden ICs (U2 74HCT244, U5 CD4071) auf die Kerbe achten, beim Buzzer auf + und −.
 - Die LED-Matrix kommt an die 3-polige Stiftleiste J1: 5 V, Daten, GND.
 - Die 5-polige Stiftleiste J2 ist für Erweiterungen: 3,3 V, GPIO9, GPIO1, GPIO0, GND. GPIO9 ist der BOOT-Pin des SuperMini – liegt er beim Reset auf Low, startet der ESP im Download-Modus.
