@@ -638,7 +638,7 @@ Das Busch Cassetten-Interface 2095 speichert Programme als Töne auf einer Kasse
 
 Am Ausgang des 2095 liegt nur ein Rechteck von etwa 0,25 V; der ESP liest es mit seinem Analogeingang und braucht dafür keine weiteren Bauteile. Der Eingang des 2095 verträgt die 3,3 V von GPIO0 über den 10-kΩ-Widerstand ohne Spannungsteiler.
 
-> **Ganz, ganz wichtig:** Solange das 2095 gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und der CD4071 auf dem ESP2090 wird sehr schnell sehr heiß - ask me how I know. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
+**Ganz, ganz wichtig:** Solange das 2095 gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und der CD4071 auf dem ESP2090 wird sehr schnell sehr heiß - ask me how I know. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
 
 Der Umschalter am 2095 bestimmt die Richtung: Stellung **1 = Wiedergabe** (Band → 2090), Stellung **2 = Aufnahme** (2090 → Band).
 
