@@ -8,10 +8,12 @@ FW_VERSION = "1.9"
 #   core.py     Log, Ein-/Ausgaenge zum 2090, Web-Taster, Buzzer
 #   matrix.py   LED-Matrix (zeitkritischer Lese-Task)
 #   scripts.py  Userscripts: Pruefung, Ausfuehren, Stop
-#   upload.py   Upload zum 2090 (.mic)
+#   tape.py     Kassettensignal aufzeichnen und abspielen (GPIO1 / GPIO0), Hardware-Teil
+#   tapecodec.py Kassettenformat des 2095: Befehle <-> Laeufe
+#   xfer.py     Transfer von MIC-Programmen: direkt zum 2090, per Kassettenton ueber das 2095, Ordner mics/
 #   main.py     Webserver (alle Adressen), WLAN, Autostart, Start
 import gc
-from microdot import Microdot, Response
+from microdot import Microdot, Request, Response
 gc.collect()
 import uasyncio as asyncio
 import machine, network, os, json
@@ -21,31 +23,107 @@ import matrix
 gc.collect()
 import scripts
 gc.collect()
-import upload
+
+gc.collect()
+
+gc.collect()
+import tape
+gc.collect()
+import xfer
 gc.collect()
 from core import log
 
 app = Microdot()
+# Anfragekoerper ueber 2 KB nicht am Stueck in den Speicher lesen (11 KB am Stueck scheitern auf dem
+# ESP mit MemoryError); sie bleiben im Stream und werden stueckweise gelesen (read_chunks).
+Request.max_body_length = 2048
 
 # ================= UPLOAD =================
 @app.post('/busch_upload')
 async def busch_upload(req):
-    instr, err = upload.parse_request(req.body or b"", req.headers.get("Content-Type", ""))
+    instr, err = xfer.parse_request(req.body or b"", req.headers.get("Content-Type", ""))
     if err:
         return err
 
     # Der Upload benutzt dieselben Leitungen: laufendes Userscript und Matrix vorher stoppen
-    if scripts.stop_user_script():
-        log("User script stopped for upload")
+    scripts.stop_user_script()                # meldet sich selbst im Log ("User script stopped")
     if matrix.matrix_tasks_running:
-        matrix.stop_matrix_tasks()
-        log("LED matrix stopped for upload")
+        matrix.stop_matrix_tasks()            # ebenso ("LED task stopped")
 
-    upload.send_busch_instructions(instr)    # synchron, zeitkritisch (ca. 130 ms pro Befehl)
+    xfer.send_busch_instructions(instr)    # synchron, zeitkritisch (ca. 130 ms pro Befehl)
 
     return "MIC transfer done ({} instructions)".format(len(instr))
 
+# ================= TRANSFER (.mic <-> 2090) =================
+# Programme in mics/ auf dem ESP; Upload zum 2090 direkt oder als Ton ueber das 2095, Download
+# vom 2095 (Aufnahme des Tons, zu .mic dekodiert), siehe xfer.py.
+# POST /xfer?dir=up|down&via=direct|tone&name=x   (Upload: Body = .mic vom PC, sonst mics/x.mic)
+#   Download: &wait=60&max=300&end=2&hold=3 Sekunden, Upload per Ton: &leader=12&full=1, beide: &buzzer=0 (nur dieser Lauf ohne Ton; sonst gilt der Schalter /buzzer)
+# POST /xfer?action=stop   Warten auf den Ton abbrechen
+# Waehrend Aufnahme und Wiedergabe steht die Weboberflaeche still (Timing).
+def xfer_prepare():
+    # Aufnahme/Wiedergabe brauchen den Event-Loop und die Pins fuer sich
+    scripts.stop_user_script()                # meldet sich selbst im Log ("User script stopped")
+    if matrix.matrix_tasks_running:
+        matrix.stop_matrix_tasks()            # ebenso ("LED task stopped")
+
+@app.post('/xfer')
+async def xfer_control(req):
+    return xfer.control(req.args, req.body or b"", req.headers.get("Content-Type", ""), xfer_prepare)
+
+@app.get('/mics')
+async def mic_list(req):
+    return {"state": xfer.state, "files": xfer.mic_files()}
+
+def mic_name(req):
+    name = req.args.get("name", "")
+    return name if xfer.mic_valid_name(name) else None
+
+@app.post('/mic_save')
+async def mic_save(req):
+    name = mic_name(req)
+    if not name:
+        return "Name must be 1-24 letters, digits, - or _", 400
+    try:
+        data = bytearray()
+        await read_chunks(req, data.extend)
+        text = bytes(data).decode()
+    except UnicodeError:
+        return "MIC file is not a text file", 400
+    steps, err = xfer.mic_save(name, text)
+    if err:
+        return err
+    return "Saved mics/{}.mic ({} instructions)".format(name, steps)
+
+@app.get('/mic_file')
+async def mic_file(req):
+    name = mic_name(req)
+    try:
+        if not name:
+            raise OSError
+        os.stat(xfer.mic_path(name))
+    except OSError:
+        return "MIC not found", 404
+    return Response.send_file(xfer.mic_path(name), content_type="text/plain")
+
+@app.post('/mic_delete')
+async def mic_delete(req):
+    name = mic_name(req)
+    try:
+        if not name:
+            raise OSError
+        xfer.mic_delete(name)
+    except OSError:
+        return "MIC not found", 404
+    return "Deleted " + name
+
 # ================= ROUTES =================
+
+@app.errorhandler(Exception)
+async def any_error(req, exc):
+    # Ohne dies meldet Microdot nur "Internal server error"; so steht die Ursache im Log
+    log("Error in {} {}: {}: {}".format(req.method, req.path, type(exc).__name__, exc))
+    return "{}: {}".format(type(exc).__name__, exc), 500
 
 @app.get('/')
 async def index(req):
@@ -60,6 +138,22 @@ def is_userscript(name):
     f = name[len("userscripts/"):]
     return f.endswith(".py") and len(f) > 3 and "/" not in f and "\\" not in f and not f.startswith(".")
 
+SCRIPT_CHECK_MAX = 6000      # Pruefung beim Speichern nur bis zu dieser Groesse (braucht ein Mehrfaches an Speicher)
+
+async def read_chunks(req, sink):
+    """Anfragekoerper in Stuecken von 512 Byte an sink(chunk) geben (kleine liegen schon in
+    req.body). Kein async-Generator: MicroPython kennt keine."""
+    if req.body or not req.content_length:
+        sink(req.body or b"")
+        return
+    left = req.content_length
+    while left > 0:
+        chunk = await req.stream.read(min(512, left))
+        if not chunk:
+            break
+        left -= len(chunk)
+        sink(chunk)
+
 @app.post('/save')
 async def save(req):
 
@@ -68,14 +162,22 @@ async def save(req):
     if not is_userscript(name):
         return "Not saved: only .py files in userscripts/ allowed",400
 
-    body=req.body.decode() if isinstance(req.body,bytes) else req.body
-
+    # stueckweise in die Datei schreiben, nie den ganzen Text im Speicher halten
+    size = 0
     try:
-        with open(name,"w") as f:
-            f.write(body)
+        with open(name,"wb") as f:
+            def sink(chunk):
+                nonlocal size
+                f.write(chunk)
+                size += len(chunk)
+            await read_chunks(req, sink)
     except Exception as e:
         return "Save failed: "+str(e),500
 
+    if size > SCRIPT_CHECK_MAX:
+        return "Saved "+name+" ("+str(size)+" bytes, not checked: too big for the check; Run checks it)"
+    with open(name) as f:
+        body = f.read()
     problem = scripts.script_problem(body)
     if problem:
         return "Saved "+name+" - warning: "+problem+" (Run will refuse it)"
@@ -170,7 +272,6 @@ async def reset_later(delay_ms=500):
 # Anfrage nach dem Neustart erneut, und der ESP startet immer wieder neu.
 @app.post("/reset")
 async def reset(req):
-    log("ESP restart triggered")
     asyncio.create_task(reset_later())
     return "Restarting..."
 
@@ -212,12 +313,27 @@ async def status(req):
         "mem": gc.mem_free() if hasattr(gc, "mem_free") else 0,
         "lv": core.log_version,
         "mv": np.version,
+        "clk": 1 if core.clock_set else 0,      # 0: der Browser soll die Uhr stellen (POST /time)
     }
     if lv != core.log_version:
         s["log"] = "\n".join(core.log_buffer)
     if mv != np.version and req.args.get("px") != "0":
         s["px"] = np.hex_rows()   # LED-Bild immer (auch Scripts ohne Matrix-Task)
     return s
+
+# Uhr stellen: der Browser schickt seine Ortszeit, die Zeitstempel im Log zeigen sie
+# POST /time?y=2026&mo=12&d=1&h=9&mi=5&s=30
+@app.post("/time")
+async def set_time(req):
+    try:
+        v = [int(req.args.get(k, "")) for k in ("y", "mo", "d", "h", "mi", "s")]
+    except ValueError:
+        return "Time: y, mo, d, h, mi, s as numbers", 400
+    y, mo, d, h, mi, sec = v
+    if not (2020 <= y <= 2100 and 1 <= mo <= 12 and 1 <= d <= 31 and 0 <= h < 24 and 0 <= mi < 60 and 0 <= sec < 60):
+        return "Time out of range", 400
+    core.set_clock(y, mo, d, h, mi, sec)
+    return "Clock set"
 
 # ================= WLAN =================
 # Bricht das WLAN im Betrieb ab, wird neu verbunden (Zugangsdaten aus wifi.json).
@@ -337,6 +453,42 @@ async def rotation_set(req):
     core.np.write()                     # aktuelles Bild sofort in der neuen Lage
     return {"rotation": deg}
 
+# ================= BUZZER AN/AUS =================
+# buzzer.json: {"on": false} nur solange er aus ist; fehlt die Datei, ist er an.
+BUZZER_FILE = "buzzer.json"
+
+def buzzer_load():
+    try:
+        with open(BUZZER_FILE) as f:
+            core.set_buzzer(json.load(f).get("on", True))
+    except (OSError, ValueError, AttributeError):
+        core.set_buzzer(True)
+
+@app.get("/buzzer")
+async def buzzer_get(req):
+    return {"on": 1 if core.buzzer_on else 0}
+
+# POST ?on=0|1: schaltet den Buzzer insgesamt (beep() der Userscripts, Mithoeren beim Tape)
+@app.post("/buzzer")
+async def buzzer_set(req):
+    on = req.args.get("on", "")
+    if on not in ("0", "1"):
+        return "Buzzer: on=0 or on=1", 400
+    core.set_buzzer(on == "1")
+    log("Buzzer " + ("on" if on == "1" else "off"))
+    try:
+        if on == "0":
+            with open(BUZZER_FILE, "w") as f:
+                json.dump({"on": False}, f)
+        else:
+            try:
+                os.remove(BUZZER_FILE)
+            except OSError:
+                pass
+    except OSError as e:
+        return "Buzzer not saved: " + str(e), 500
+    return {"on": int(on)}
+
 @app.get("/version")
 async def version(req):
     return FW_VERSION
@@ -369,7 +521,6 @@ async def autostart_task():
         return
     await asyncio.sleep_ms(AUTOSTART_DELAY_MS)
     if cfg["led"] and not matrix.matrix_tasks_running:
-        log("Autostart: LED matrix")
         matrix.start_matrix_tasks()
     name = cfg["script"]
     if not name:
@@ -386,13 +537,13 @@ async def autostart_task():
     if problem:
         log("Autostart: not started: " + problem)
         return
-    log("Autostart: " + name)
     asyncio.create_task(scripts.run_user_script(code))
 
 # ================= MAIN =================
 async def main_task():
 
     rotation_load()
+    buzzer_load()
 
     asyncio.create_task(core.buzzer_play_task())
     asyncio.create_task(wifi_task())
