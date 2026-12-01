@@ -18,15 +18,15 @@
 <text x="370" y="48" font-size="15" font-weight="bold" text-anchor="middle" fill="#0C447C">Cassetten-Interface</text>
 <text x="370" y="66" font-size="15" font-weight="bold" text-anchor="middle" fill="#0C447C">2095</text>
 <text x="290" y="104" font-size="12" fill="#185FA5">SW1:</text>
-<text x="290" y="122" font-size="12" fill="#185FA5">1 = Playback (→ 2090)</text>
-<text x="290" y="140" font-size="12" fill="#185FA5">2 = Record (→ ESP)</text>
-<text x="290" y="174" font-size="12" font-weight="bold" fill="#0C447C">DIN-Buchse</text>
+<text x="290" y="122" font-size="12" fill="#185FA5">1 = Wiedergabe (→ 2090)</text>
+<text x="290" y="140" font-size="12" fill="#185FA5">2 = Aufnahme (→ ESP)</text>
+<text x="290" y="174" font-size="12" font-weight="bold" fill="#0C447C">Anschlüsse</text>
 <circle cx="455" cy="200" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
 <circle cx="455" cy="230" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
 <circle cx="455" cy="260" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
-<text x="440" y="204" font-size="12" text-anchor="end" fill="#0C447C">1 Aufnahme (Ausgang)</text>
+<text x="440" y="204" font-size="12" text-anchor="end" fill="#0C447C">1 zum Recorder</text>
 <text x="440" y="234" font-size="12" text-anchor="end" fill="#0C447C">2 Masse</text>
-<text x="440" y="264" font-size="12" text-anchor="end" fill="#0C447C">3 Wiedergabe (Eingang)</text>
+<text x="440" y="264" font-size="12" text-anchor="end" fill="#0C447C">3 vom Recorder</text>
 
 <!-- Leitungen mit Widerständen -->
 <line x1="461" y1="200" x2="560" y2="200" stroke="#2C2C2A" stroke-width="2"/>

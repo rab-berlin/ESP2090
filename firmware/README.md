@@ -20,7 +20,7 @@ Die _"Firmware"_ für das ESP2090-Studio besteht aus:
 
 Die WLAN-Zugangsdaten stehen in **wifi.json** (Vorlage: `wifi.json.beispiel`). Fehlt sie, startet der ESP im Einrichtungsmodus (WLAN „ESP32-Setup“) und fragt im Browser nach dem Netz.
 
-**Wichtig:** Auf dem ESP32 muss der Ordner **userscripts** existieren – er enthält die Python-Skripte, die zur Laufzeit geladen und gestartet werden. Ohne ihn funktionieren Speichern, Laden und die Dateiliste in der Weboberfläche nicht. Beim Hochladen mit Thonny also den Ordner `userscripts` mit auswählen.
+User-Skripte liegen auf dem ESP im Ordner `userscripts/`, MIC-Programme in `mics/`. Beide Ordner legt der ESP beim Start selbst an.
 
 Die Weboberfläche läuft auf Port 8080: `http://<IP-Adresse>:8080`. Links der Editor, umschaltbar zwischen **Script** (User-Skripte) und **MIC** (Programme für den 2090). **Load** und **Save** wirken auf den ESP (*from/to ESP*) oder den PC (*from/to PC*). Im Script-Modus speichert **Run** und startet, **Stop** beendet. Im MIC-Modus wählt man die Übertragung (direkt über die Eingänge zum 2090, über das 2095 zum 2090 oder vom 2090 über das 2095 zum ESP) und drückt **Start**; siehe [Programme übertragen](../README.md#programme-übertragen--direkt-oder-mit-dem-cassetten-interface-2095). In der Mitte das Log (mit Uhrzeit; die Uhr des ESP stellt der Browser beim Laden der Seite) und die Web-Taster G/H, rechts die LED-Matrix (live) mit den Knöpfen für Matrix an/aus, Autostart (Matrix und/oder ein Skript nach dem Einschalten, gespeichert in `autostart.json`), ESP-Reset, Buzzer an/aus und die Drehung der Matrix.
 

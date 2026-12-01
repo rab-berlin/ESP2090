@@ -64,11 +64,9 @@ Ohne `wifi.json` startet der ESP im Einrichtungsmodus, siehe [Ohne wifi.json](#o
 
 1. In Thonny: Menü *Ansicht → Dateien* einschalten.
 2. Oben im Dateien-Bereich (*Dieser Computer*) in den Ordner `firmware` wechseln.
-3. Diese Dateien **und den Ordner `userscripts`** markieren: `boot.py`, `hw.py`, `main.py`, `core.py`, `matrix.py`, `scripts.py`, `tape.py`, `tapecodec.py`, `xfer.py`, `matrix_draw.py`, `basicweb.py`, `microdot.py`, `index.html`, `webrepl_cfg.py` (nicht: `ANLEITUNG.md`, `README.md`, install-Skripte, `wifi.json.beispiel`). Rechtsklick → *Hochladen nach /* (englisch: *Upload to /*).
-
-   > **Wichtig:** Der Ordner `userscripts` muss mit auf den ESP! Ohne ihn funktionieren Speichern, Laden und die Dateiliste in der Weboberfläche nicht.
+3. Diese Dateien markieren (dazu, wer das Beispiel möchte, den Ordner `userscripts`): `boot.py`, `hw.py`, `main.py`, `core.py`, `matrix.py`, `scripts.py`, `tape.py`, `tapecodec.py`, `xfer.py`, `matrix_draw.py`, `basicweb.py`, `microdot.py`, `index.html`, `webrepl_cfg.py` (nicht: `ANLEITUNG.md`, `README.md`, install-Skripte, `wifi.json.beispiel`). Rechtsklick → *Hochladen nach /* (englisch: *Upload to /*).
 4. Die eigene `wifi.json` (aus Schritt 2) ebenso hochladen.
-5. Prüfen: Unten im Bereich *MicroPython-Gerät* müssen jetzt stehen: `boot.py`, `hw.py`, `main.py`, `core.py`, `matrix.py`, `scripts.py`, `tape.py`, `tapecodec.py`, `xfer.py`, `matrix_draw.py`, `basicweb.py`, `microdot.py`, `index.html`, `webrepl_cfg.py`, `wifi.json` und der Ordner `userscripts`.
+5. Prüfen: Unten im Bereich *MicroPython-Gerät* müssen jetzt stehen: `boot.py`, `hw.py`, `main.py`, `core.py`, `matrix.py`, `scripts.py`, `tape.py`, `tapecodec.py`, `xfer.py`, `matrix_draw.py`, `basicweb.py`, `microdot.py`, `index.html`, `webrepl_cfg.py` und `wifi.json`. Die Ordner `userscripts` und `mics` legt der ESP beim Start selbst an.
 
 ### Variante B – per Skript mit mpremote (nicht getestet)
 
@@ -105,7 +103,6 @@ WebREPL ist aktiv. Das Passwort steht in `webrepl_cfg.py` („ichbins“). Bitte
 ## Hinweise zum Betrieb
 
 - **Einschaltreihenfolge:** zuerst die Erweiterung (ESP), dann den 2090. Beim Ausschalten umgekehrt.
-- **Wichtig:** Der Ordner `userscripts` muss auf dem ESP existieren, sonst funktionieren Speichern, Laden und Dateiliste in der Weboberfläche nicht. Fehlt er, in Thonny im Bereich *MicroPython-Gerät* per Rechtsklick → *Neuer Ordner…* (englisch: *New directory…*) anlegen und `userscripts` nennen.
 - **Autostart:** Das Häkchen *Autostart script* unter der Dateizeile startet das Script aus dem Namensfeld nach dem Einschalten, das Häkchen *Autostart* neben *LED on* die LED-Matrix. Gespeichert wird das in `autostart.json` auf dem ESP. Macht ein Autostart-Script Probleme: in Thonny verbinden (das unterbricht `main.py`) und `autostart.json` auf dem ESP löschen.
 - **LED rotation:** Ist die LED-Matrix gedreht eingebaut, neben *ESP Reset* die passende Drehung wählen (0°, 90°, 180°, 270° im Uhrzeigersinn). Das gilt sofort für Matrix-Programme und Userscripts und wird in `rotation.json` auf dem ESP gespeichert. Die Vorschau in der Weboberfläche bleibt aufrecht.
 - **Userscripts** laufen neben Webserver und Matrix. Vor dem Start prüft der ESP sie und startet sie nicht, wenn
