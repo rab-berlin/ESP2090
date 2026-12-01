@@ -87,6 +87,8 @@ Ohne `wifi.json` startet der ESP im Einrichtungsmodus, siehe [Ohne wifi.json](#o
    Die erste Zahl ist die IP-Adresse. Alternativ im Router nachsehen.
 3. Im Browser öffnen: `http://<IP-Adresse>:8080`, zum Beispiel `http://192.168.178.42:8080`. Das `:8080` am Ende nicht vergessen.
 
+> **Thonny ist verbunden?** Solange Thonny mit dem ESP verbunden ist, unterbricht es den Start, und `main.py` läuft nicht von selbst. Dann `main.py` im Bereich *MicroPython-Gerät* öffnen und mit dem grünen Pfeil (*Ausführen*, F5) starten. Ohne Thonny – Thonny geschlossen oder der ESP nur am Netzteil – startet `main.py` nach dem Einschalten oder RST automatisch.
+
 ## Ohne wifi.json: Einrichtungsmodus
 
 1. Der ESP öffnet ein eigenes WLAN **ESP32-Setup**, Passwort: `12345678`.
