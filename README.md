@@ -162,7 +162,7 @@ Die Firmware besteht aus ein paar Python-Dateien auf MicroPython. Das war das Zi
 
 Der ESP32-C3 hat nur einen Rechenkern, soll aber vieles gleichzeitig tun: die Weboberfläche bedienen, die [LED-Matrix](#die-led-matrix-als-bildschirm) mit Bildern versorgen, den Buzzer spielen, das WLAN im Auge behalten und dein [Userscript](#userscripts-der-esp2090-als-peripherie) ausführen. MicroPython kennt zwar Threads, aber auch die laufen nie wirklich gleichzeitig. Vor allem kann ein Thread jederzeit unterbrochen werden, auch mitten im Einlesen eines Matrixbilds.
 
-Die Firmware nutzt deshalb **asyncio**, also kooperatives Multitasking. Jede Aufgabe ist ein eigener *Task*. Sie arbeitet ein Stück, sagt dann mit `await` „ich warte, mach du mal“, und der nächste Task kommt dran. Wann abgegeben wird, bestimmt jeder Task selbst.
+Die Firmware nutzt deshalb **asyncio**, also kooperatives Multitasking. Jede Aufgabe ist ein eigener *Task*. Sie arbeitet ein Stück, sagt dann mit `await` „ich warte, mach du mal“, und der nächste Task kommt dran. Wann abgegeben wird, bestimmt jeder Task selbst. Wer sich hier an das gute alte DOS/Windows 3.1 erinnert fühlt, weiß Bescheid...
 
 Das funktioniert nur, wenn alle mitspielen. Ein Task, der nie abgibt, legt alles andere lahm, auch die Weboberfläche. Darum gelten die [Regeln für Userscripts](#regeln-für-userscripts), und darum prüft der ESP jedes Script vor dem Start. Eine Schleife ohne `await` wird gar nicht erst gestartet.
 
