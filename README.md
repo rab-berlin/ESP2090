@@ -640,19 +640,19 @@ Am Ausgang des 2095 liegt nur ein Rechteck von etwa 0,25 V; der ESP liest es mit
 
 **Ganz, ganz wichtig:** Solange das 2095 gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und der CD4071 auf dem ESP2090 wird sehr schnell sehr heiß - ask me how I know. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
 
-Der Umschalter am 2095 bestimmt die Richtung: Stellung **1 = Wiedergabe** (Band → 2090), Stellung **2 = Aufnahme** (2090 → Band).
+Der Umschalter am 2095 bestimmt die Richtung: **PGM 1 = Wiedergabe** (Band → 2090), **PGM 2 = Aufnahme** (2090 → Band). Mit **START** am 2095 beginnt die Übertragung.
 
 **Vom 2090 zum ESP (Download):**
 
-1. Umschalter auf **2** (Aufnahme), im MIC-Modus **→ ESP (via 2095)** wählen und **Start** drücken. Die Weboberfläche fragt nach einem Namen für das Programm.
-2. Der ESP wartet jetzt bis zu 60 Sekunden auf den ersten Ton (der Knopf heißt so lange **Cancel**). In dieser Zeit am 2090 **HALT PGM 2** drücken.
-3. Das 2095 sendet immer alle 256 Programmschritte, knapp eine Sekunde pro Schritt, zusammen etwa 4 Minuten. Ist das Programm kürzer, nach dem letzten Befehl einfach **RESET** am 2090 drücken: Das 2095 gibt dann einen Dauerton aus, und der ESP beendet die Aufnahme nach 3 Sekunden von selbst.
+1. Umschalter am 2095 auf **PGM 2** (Aufnahme), im MIC-Modus **→ ESP (via 2095)** wählen und **Start** drücken. Die Weboberfläche fragt nach einem Namen für das Programm.
+2. Der ESP wartet jetzt bis zu 60 Sekunden auf den ersten Ton (der Knopf heißt so lange **Cancel**). In dieser Zeit am 2090 **HALT PGM 2** und am 2095 **START** drücken.
+3. Das 2095 sendet immer alle 256 Programmschritte, knapp eine Sekunde pro Schritt, zusammen etwa 4 Minuten. Am Ende – bei einem kürzeren Programm einfach schon nach dem letzten Befehl – **RESET** am 2090 drücken: Das 2095 gibt dann einen Dauerton aus, und der ESP beendet die Aufnahme nach 3 Sekunden von selbst.
 4. Der ESP übersetzt die Töne zurück in Befehle, speichert sie als `mics/<name>.mic` und lädt das Programm in den Editor. Leere Schritte (000) am Ende fallen weg.
 
 **Vom ESP zum 2090 (Upload über das Band):**
 
-1. Umschalter auf **1** (Wiedergabe), Programm in den Editor laden, **→ 2090 (via 2095)** wählen und **Start** drücken.
-2. Der ESP beginnt mit einem Vorton von 12 Sekunden, wie eine echte Kassette. In dieser Zeit am 2090 **HALT PGM 1** drücken.
+1. Umschalter am 2095 auf **PGM 1** (Wiedergabe), Programm in den Editor laden, **→ 2090 (via 2095)** wählen und **Start** drücken.
+2. Der ESP beginnt mit einem Vorton von 12 Sekunden, wie eine echte Kassette. In dieser Zeit am 2090 **HALT PGM 1** und am 2095 **START** drücken.
 3. Danach folgen die Befehle, knapp eine Sekunde pro Befehl. Wenn das Log „done“ meldet, **RESET** am 2090.
 
 Während der ESP aufnimmt oder abspielt, steht die Weboberfläche still – das Timing der Töne verträgt keine Unterbrechung. Sie meldet sich danach von selbst wieder. Abbrechen lässt sich nur das Warten auf den ersten Ton, sonst hilft der Reset-Taster des ESP.
