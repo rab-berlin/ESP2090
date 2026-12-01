@@ -138,6 +138,8 @@ Die ausführliche Anleitung mit Fehlersuche steht in [firmware/ANLEITUNG.md](fir
 3. **Dateien kopieren:** In Thonny (*Ansicht → Dateien*) aus dem Ordner `firmware` diese Dateien auf den ESP hochladen: `boot.py`, `hw.py`, `main.py`, `core.py`, `matrix.py`, `scripts.py`, `tape.py`, `tapecodec.py`, `xfer.py`, `matrix_draw.py`, `basicweb.py`, `microdot.py`, `index.html`, `webrepl_cfg.py` sowie die eigene `wifi.json`. Vorher in `webrepl_cfg.py` das WebREPL-Passwort ändern.
 4. **Starten:** RST am ESP drücken. In der Thonny-Shell erscheint die IP-Adresse, dann im Browser **http://&lt;IP-Adresse&gt;:8080** öffnen (das `:8080` nicht vergessen).
 
+   Solange Thonny mit dem ESP verbunden ist, startet `main.py` nicht von selbst: dann `main.py` auf dem ESP in Thonny öffnen und mit dem grünen Pfeil (*Ausführen*, F5) starten. Ohne Thonny startet `main.py` automatisch.
+
 ## Was kann ich damit machen?
 
 Die einfache Antwort: alles. 
