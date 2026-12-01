@@ -18,7 +18,7 @@ Vom einfachen Blinklicht über anpassbaren [Zufallszahlengenerator](#zufallszahl
 - [Schnellstart: Firmware installieren](#schnellstart-firmware-installieren)
 - [Was kann ich damit machen?](#was-kann-ich-damit-machen)
 - [Die Firmware: wie das ESP2090 innen tickt](#die-firmware-wie-das-esp2090-innen-tickt)
-- [Programme übertragen – direkt oder mit dem Cassetten-Interface 2095](#programme-übertragen--direkt-oder-mit-dem-cassetten-interface-2095)
+- [Programme übertragen](#programme-übertragen)
 - [Userscripts: der ESP2090 als Peripherie](#userscripts-der-esp2090-als-peripherie)
 - [Die LED-Matrix als Bildschirm](#die-led-matrix-als-bildschirm)
 - [Projekte mit dem ESP2090](#projekte-mit-dem-esp2090)
@@ -194,7 +194,7 @@ Beim Start versucht `boot.py`, sich mit dem WLAN aus `wifi.json` zu verbinden. K
 
 Auch Userscripts schreiben nicht direkt auf die LED-Matrix. Dazwischen sitzt eine kleine Hülle um den Neopixel-Treiber, die den Gesamtstrom zählt und das Bild notfalls abdunkelt. Mehr dazu unter [Stromversorgung](#stromversorgung).
 
-## Programme übertragen – direkt oder mit dem Cassetten-Interface 2095
+## Programme übertragen
 
 Programme für den 2090 sind `.mic`-Dateien: eine Zeile je Befehl, drei Hex-Ziffern, alles dahinter ist Kommentar. Damit sie nicht Schritt für Schritt eingetippt werden müssen, überträgt das ESP2090 sie – und holt umgekehrt auch Programme aus dem 2090 heraus. Wie die Firmware das zeitlich löst, steht unter [Ausnahmen: Matrix und Übertragungen](#ausnahmen-matrix-und-übertragungen).
 
