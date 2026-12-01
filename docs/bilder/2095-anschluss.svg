@@ -15,12 +15,13 @@
 
 <!-- 2095 -->
 <rect x="270" y="20" width="200" height="250" rx="8" fill="#E6F1FB" stroke="#378ADD"/>
-<text x="370" y="48" font-size="15" font-weight="bold" text-anchor="middle" fill="#0C447C">Cassetten-Interface</text>
-<text x="370" y="66" font-size="15" font-weight="bold" text-anchor="middle" fill="#0C447C">2095</text>
-<text x="290" y="104" font-size="12" fill="#185FA5">SW1:</text>
-<text x="290" y="122" font-size="12" fill="#185FA5">1 = Wiedergabe (→ 2090)</text>
-<text x="290" y="140" font-size="12" fill="#185FA5">2 = Aufnahme (→ ESP)</text>
-<text x="290" y="174" font-size="12" font-weight="bold" fill="#0C447C">Anschlüsse</text>
+<text x="370" y="48" font-size="15" font-weight="bold" text-anchor="middle" fill="#0C447C">Busch Cassetten-</text>
+<text x="370" y="66" font-size="15" font-weight="bold" text-anchor="middle" fill="#0C447C">Interface 2095</text>
+<text x="290" y="104" font-size="12" fill="#185FA5">Umschalter:</text>
+<text x="290" y="122" font-size="12" fill="#185FA5">PGM 1 = Wiedergabe (→ 2090)</text>
+<text x="290" y="140" font-size="12" fill="#185FA5">PGM 2 = Aufnahme (→ ESP)</text>
+<text x="290" y="158" font-size="12" fill="#185FA5">START: Übertragung beginnt</text>
+<text x="290" y="182" font-size="12" font-weight="bold" fill="#0C447C">Anschlüsse</text>
 <circle cx="455" cy="200" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
 <circle cx="455" cy="230" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
 <circle cx="455" cy="260" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
