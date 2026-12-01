@@ -610,21 +610,21 @@ Links über dem Editor schaltet die Auswahl **Script | MIC** zwischen Userscript
 - **Load** → *from ESP* lädt eine Datei vom ESP in den Editor, *from PC* eine Datei von deinem Rechner.
 - **Save** → *to ESP* speichert den Editor auf dem ESP, *to PC* lädt ihn als Datei herunter.
 
-Userscripts liegen auf dem ESP im Ordner `userscripts/`, MIC-Programme im Ordner `mics/` (den legt der ESP beim ersten Speichern selbst an). Im MIC-Modus stehen statt **Run** und **Stop** die Auswahl der Übertragung und **Start**. Gesendet wird immer, was gerade im Editor steht. Ein laufendes Userscript und die Matrix stoppt jede Übertragung vorher selbst.
+Userscripts liegen auf dem ESP im Ordner `userscripts/`, MIC-Programme im Ordner `mics/`. Im MIC-Modus stehen statt **Run** und **Stop** die Auswahl der Übertragung und **Start**. Gesendet wird immer, was gerade im Editor steht. Ein laufendes Userscript und die Matrix stoppt jede Übertragung vorher selbst.
 
-| Auswahl | Weg | Am 2090 |
+| Auswahl | Weg | Am 2090 und 2095 |
 |---|---|---|
-| **→ 2090 (via Inputs)** | ESP → Eingänge 1–4 → 2090, ohne 2095 | vorher **HALT PGM 1**, danach **RESET** |
-| **→ 2090 (via 2095)** | ESP spielt das Band → 2095 → 2090 | während des Vortons **HALT PGM 1** |
-| **→ ESP (via 2095)** | 2090 → 2095 → ESP nimmt das Band auf | **HALT PGM 2** |
+| **→ 2090 (via Inputs)** | ESP → Eingänge 1–4 → 2090, ohne 2095 | **HALT PGM 1** (2090), am Ende **RESET** |
+| **→ 2090 (via 2095)** | ESP spielt das Band → 2095 → 2090 | Umschalter (2095) **PGM 1**, **HALT PGM 1** (2090), **START** (2095), am Ende **RESET** |
+| **→ ESP (via 2095)** | 2090 → 2095 → ESP nimmt das Band auf | Umschalter (2095) **PGM 2**, **HALT PGM 2** (2090), **START** (2095), am Ende **RESET** |
 
 ### Direkt über die Eingänge
 
 Der schnelle Weg, und der übliche: Am 2090 **HALT PGM 1** drücken, das Programm in den Editor laden, **→ 2090 (via Inputs)** wählen und **Start** drücken. Der ESP legt die Befehle Bit für Bit an die Eingänge 1–4, so wie es das 2095 beim Einlesen einer Kassette täte. Das dauert etwa 130 ms pro Befehl. Wenn das Log „done“ meldet, **RESET** am 2090 – fertig. Ein 2095 braucht man dafür nicht.
 
-### Mit dem Cassetten-Interface 2095
+### Mit dem Busch Cassetten-Interface 2095
 
-Das Cassetten-Interface 2095 speichert Programme als Töne auf einer Kassette. Das ESP2090 kann an seinen Anschlüssen den Kassettenrecorder spielen: Es nimmt das Band auf und spielt es wieder ab. Interessant ist das vor allem in eine Richtung: **Nur über das 2095 kommt ein Programm aus dem 2090 heraus** (PGM 2 läuft nur mit gestecktem Interface). So lassen sich Programme, die von Hand in den 2090 getippt wurden, als `.mic`-Datei sichern.
+Das Busch Cassetten-Interface 2095 speichert Programme als Töne auf einer Kassette. Das ESP2090 kann an seinen Anschlüssen den Kassettenrecorder spielen: Es nimmt das Band auf und spielt es wieder ab. Interessant ist das vor allem in eine Richtung: **Nur über das 2095 kommt ein Programm aus dem 2090 heraus** (PGM 2 läuft nur mit gestecktem Interface). So lassen sich Programme, die von Hand in den 2090 getippt wurden, als `.mic`-Datei sichern.
 
 ![Anschluss des 2095 an die Stiftleiste J2](docs/bilder/2095-anschluss.svg)
 
@@ -638,20 +638,20 @@ Das Cassetten-Interface 2095 speichert Programme als Töne auf einer Kassette. D
 
 Am Ausgang des 2095 liegt nur ein Rechteck von etwa 0,25 V; der ESP liest es mit seinem Analogeingang und braucht dafür keine weiteren Bauteile. Der Eingang des 2095 verträgt die 3,3 V von GPIO0 über den 10-kΩ-Widerstand ohne Spannungsteiler.
 
-> **Wichtig:** Das 2095 treibt über sein Flachbandkabel selbst die Eingänge des 2090. Solange es gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und der CD4071 auf dem ESP2090 wird heiß. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
+> **Ganz, ganz wichtig:** Solange das 2095 gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und der CD4071 auf dem ESP2090 wird sehr schnell sehr heiß - ask me how I know. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
 
-Der Schalter **SW1** am 2095 bestimmt die Richtung: Stellung **1 = Wiedergabe** (Band → 2090), Stellung **2 = Aufnahme** (2090 → Band).
+Der Umschalter am 2095 bestimmt die Richtung: Stellung **1 = Wiedergabe** (Band → 2090), Stellung **2 = Aufnahme** (2090 → Band).
 
 **Vom 2090 zum ESP (Download):**
 
-1. SW1 auf **2** (Aufnahme), im MIC-Modus **→ ESP (via 2095)** wählen und **Start** drücken. Die Weboberfläche fragt nach einem Namen für das Programm.
+1. Umschalter auf **2** (Aufnahme), im MIC-Modus **→ ESP (via 2095)** wählen und **Start** drücken. Die Weboberfläche fragt nach einem Namen für das Programm.
 2. Der ESP wartet jetzt bis zu 60 Sekunden auf den ersten Ton (der Knopf heißt so lange **Cancel**). In dieser Zeit am 2090 **HALT PGM 2** drücken.
 3. Das 2095 sendet immer alle 256 Programmschritte, knapp eine Sekunde pro Schritt, zusammen etwa 4 Minuten. Ist das Programm kürzer, nach dem letzten Befehl einfach **RESET** am 2090 drücken: Das 2095 gibt dann einen Dauerton aus, und der ESP beendet die Aufnahme nach 3 Sekunden von selbst.
 4. Der ESP übersetzt die Töne zurück in Befehle, speichert sie als `mics/<name>.mic` und lädt das Programm in den Editor. Leere Schritte (000) am Ende fallen weg.
 
 **Vom ESP zum 2090 (Upload über das Band):**
 
-1. SW1 auf **1** (Wiedergabe), Programm in den Editor laden, **→ 2090 (via 2095)** wählen und **Start** drücken.
+1. Umschalter auf **1** (Wiedergabe), Programm in den Editor laden, **→ 2090 (via 2095)** wählen und **Start** drücken.
 2. Der ESP beginnt mit einem Vorton von 12 Sekunden, wie eine echte Kassette. In dieser Zeit am 2090 **HALT PGM 1** drücken.
 3. Danach folgen die Befehle, knapp eine Sekunde pro Befehl. Wenn das Log „done“ meldet, **RESET** am 2090.
 
