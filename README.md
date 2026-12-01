@@ -209,17 +209,19 @@ Userscripts liegen auf dem ESP im Ordner `userscripts/`, MIC-Programme im Ordner
 
 | Auswahl | Weg | Am 2090 und 2095 |
 |---|---|---|
-| **→ 2090 (via Inputs)** | ESP → Eingänge 1–4 → 2090, ohne 2095 | **HALT PGM 1** (2090), am Ende **RESET** |
-| **→ 2090 (via 2095)** | ESP spielt das Band → 2095 → 2090 | Umschalter (2095) **PGM 1**, **HALT PGM 1** (2090), **START** (2095), am Ende **RESET** |
-| **→ ESP (via 2095)** | 2090 → 2095 → ESP nimmt das Band auf | Umschalter (2095) **PGM 2**, **HALT PGM 2** (2090), **START** (2095), am Ende **RESET** |
+| **→ 2090 (via Inputs)** | ESP → Eingänge 1–4 → 2090 | **HALT PGM 1** (2090), am Ende **RESET** |
+| **→ 2090 (via 2095)** | ESP → 2095 → 2090 | Umschalter (2095) **PGM 1**, **HALT PGM 1** (2090), **START** (2095), am Ende **RESET** |
+| **→ ESP (via 2095)** | 2090 → 2095 → ESP | Umschalter (2095) **PGM 2**, **HALT PGM 2** (2090), **START** (2095), am Ende **RESET** |
 
 ### Direkt über die Eingänge
 
-Der schnelle Weg, und der übliche: Am 2090 **HALT PGM 1** drücken, das Programm in den Editor laden, **→ 2090 (via Inputs)** wählen und **Start** drücken. Der ESP legt die Befehle Bit für Bit an die Eingänge 1–4, so wie es das 2095 beim Einlesen einer Kassette täte. Das dauert etwa 130 ms pro Befehl. Wenn das Log „done“ meldet, **RESET** am 2090 – fertig. Ein 2095 braucht man dafür nicht.
+Der schnelle Weg, und der übliche: Das Programm in den Editor laden, **→ 2090 (via Inputs)** wählen, am 2090 **HALT PGM 1** eingeben und **Start** drücken. Der ESP überträgt die Befehle Bit für Bit an die Eingänge 1–4. Das dauert etwa 130 ms pro Befehl. Wenn das Log „done“ meldet, **RESET** am 2090 – fertig.
 
 ### Mit dem Busch Cassetten-Interface 2095
 
-Das Busch Cassetten-Interface 2095 speichert Programme als Töne auf einer Kassette. Das ESP2090 kann an seinen Anschlüssen den Kassettenrecorder spielen: Es nimmt das Band auf und spielt es wieder ab. Interessant ist das vor allem in eine Richtung: **Nur über das 2095 kommt ein Programm aus dem 2090 heraus** (PGM 2 läuft nur mit gestecktem Interface). So lassen sich Programme, die von Hand in den 2090 getippt wurden, als `.mic`-Datei sichern.
+Wenn du auch das Busch Cassetten-Interface 2095 hast, dann erstmal herzlichen Glückwunsch. Das ist eine echt Rarität - und es wäre doch schade, wenn man es gar nicht mehr benutzen könnte. Meistens scheitert es schon daran, dass man gar keinen (funktionierenden) Kassettenrecorder mehr hat. Und auch keine *Kompaktkassetten*... 
+
+Das 2095 speichert Programme als Tonfolgen auf einer Kassette. Das ESP2090-Studio kann als Kassettenrecorder eingesetzt werden: Es nimmt die Übertragung "auf Band" auf und spielt sie wieder ab. Interessant ist das vor allem in eine Richtung: **Nur über das 2095 kommt ein Programm aus dem 2090 heraus** (PGM 2 läuft nur mit gestecktem Interface). So lassen sich Programme, die von Hand in den 2090 getippt wurden, als `.mic`-Datei sichern.
 
 ![Anschluss des 2095 an die Stiftleiste J2](docs/bilder/2095-anschluss.svg)
 
@@ -231,7 +233,8 @@ Das Busch Cassetten-Interface 2095 speichert Programme als Töne auf einer Kasse
 | Anschluss 2 | Masse | **GND** |
 | Anschluss 3 | Eingang vom Recorder | über **10 kΩ** an **GPIO0** |
 
-Am Ausgang des 2095 liegt nur ein Rechteck von etwa 0,25 V; der ESP liest es mit seinem Analogeingang und braucht dafür keine weiteren Bauteile. Der Eingang des 2095 verträgt die 3,3 V von GPIO0 über den 10-kΩ-Widerstand ohne Spannungsteiler.
+- Am Ausgang des 2095 liegt nur ein Signal von maximal 0,25 V; der ESP liest es über einen 1-kΩ-Widerstand mit seinem Analogeingang. 
+- Der Eingang des 2095 wiederum verträgt die 3,3 V von GPIO0 über den 10-kΩ-Widerstand (ohne Spannungsteiler).
 
 **Ganz, ganz wichtig:** Solange das 2095 gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und [der CD4071](#eingänge) auf dem ESP2090 wird sehr schnell sehr heiß - ask me how I know. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
 
