@@ -226,7 +226,7 @@ async def __user_task():
         await current_task
 
     except asyncio.CancelledError:
-        log("User script stopped")
+        pass                    # gemeldet wird beim Stoppen (stop_user_script), sofort und einmal
 
     except Exception as e:
         line = script_error_line(e)
@@ -245,5 +245,6 @@ def stop_user_script():
         current_task=None
         setOutputs(0)
         stop_sound()
+        log("User script stopped")
         return True
     return False

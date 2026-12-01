@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 430" width="840" height="430">
+<rect width="840" height="430" fill="white"/>
+<g font-family="Helvetica, Arial, sans-serif">
+
+<!-- 2090 -->
+<rect x="20" y="20" width="180" height="250" rx="8" fill="#F1EFE8" stroke="#888780"/>
+<text x="110" y="48" font-size="15" font-weight="bold" text-anchor="middle" fill="#2C2C2A">Microtronic 2090</text>
+<rect x="40" y="200" width="140" height="50" rx="6" fill="#FCEBEB" stroke="#E24B4A"/>
+<text x="110" y="221" font-size="13" font-weight="bold" text-anchor="middle" fill="#A32D2D">Eingänge 1–4</text>
+<text x="110" y="239" font-size="12" text-anchor="middle" fill="#A32D2D">frei lassen!</text>
+
+<!-- Flachbandkabel -->
+<line x1="200" y1="110" x2="270" y2="110" stroke="#888780" stroke-width="8"/>
+<text x="235" y="96" font-size="11" text-anchor="middle" fill="#5F5E5A">Flachband</text>
+
+<!-- 2095 -->
+<rect x="270" y="20" width="200" height="250" rx="8" fill="#E6F1FB" stroke="#378ADD"/>
+<text x="370" y="48" font-size="15" font-weight="bold" text-anchor="middle" fill="#0C447C">Cassetten-Interface</text>
+<text x="370" y="66" font-size="15" font-weight="bold" text-anchor="middle" fill="#0C447C">2095</text>
+<text x="290" y="104" font-size="12" fill="#185FA5">SW1:</text>
+<text x="290" y="122" font-size="12" fill="#185FA5">1 = Playback (→ 2090)</text>
+<text x="290" y="140" font-size="12" fill="#185FA5">2 = Record (→ ESP)</text>
+<text x="290" y="174" font-size="12" font-weight="bold" fill="#0C447C">DIN-Buchse</text>
+<circle cx="455" cy="200" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
+<circle cx="455" cy="230" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
+<circle cx="455" cy="260" r="6" fill="white" stroke="#0C447C" stroke-width="2"/>
+<text x="440" y="204" font-size="12" text-anchor="end" fill="#0C447C">1 Aufnahme (Ausgang)</text>
+<text x="440" y="234" font-size="12" text-anchor="end" fill="#0C447C">2 Masse</text>
+<text x="440" y="264" font-size="12" text-anchor="end" fill="#0C447C">3 Wiedergabe (Eingang)</text>
+
+<!-- Leitungen mit Widerständen -->
+<line x1="461" y1="200" x2="560" y2="200" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="560" y="191" width="44" height="18" fill="white" stroke="#2C2C2A" stroke-width="2"/>
+<text x="582" y="185" font-size="12" font-weight="bold" text-anchor="middle" fill="#2C2C2A">1 kΩ</text>
+<line x1="604" y1="200" x2="690" y2="200" stroke="#2C2C2A" stroke-width="2"/>
+<polyline points="690,200 700,200 700,186 722,186" fill="none" stroke="#2C2C2A" stroke-width="2"/>
+
+<line x1="461" y1="230" x2="700" y2="230" stroke="#2C2C2A" stroke-width="2"/>
+<polyline points="700,230 710,230 710,246 722,246" fill="none" stroke="#2C2C2A" stroke-width="2"/>
+
+<line x1="461" y1="260" x2="560" y2="260" stroke="#2C2C2A" stroke-width="2"/>
+<rect x="560" y="251" width="44" height="18" fill="white" stroke="#2C2C2A" stroke-width="2"/>
+<text x="582" y="286" font-size="12" font-weight="bold" text-anchor="middle" fill="#2C2C2A">10 kΩ</text>
+<line x1="604" y1="260" x2="680" y2="260" stroke="#2C2C2A" stroke-width="2"/>
+<path d="M680,260 L680,237 A7,7 0 0 0 680,223 L680,216 L722,216" fill="none" stroke="#2C2C2A" stroke-width="2"/>
+
+<!-- ESP2090 J2 -->
+<rect x="722" y="20" width="98" height="250" rx="8" fill="#EEEDFE" stroke="#7F77DD"/>
+<text x="771" y="48" font-size="15" font-weight="bold" text-anchor="middle" fill="#26215C">ESP2090</text>
+<text x="771" y="66" font-size="12" text-anchor="middle" fill="#534AB7">Stiftleiste J2</text>
+<text x="734" y="130" font-size="12" fill="#7a7a7a">3,3 V</text>
+<text x="734" y="160" font-size="12" fill="#7a7a7a">GPIO9</text>
+<text x="734" y="190" font-size="12" font-weight="bold" fill="#26215C">GPIO1</text>
+<text x="734" y="220" font-size="12" font-weight="bold" fill="#26215C">GPIO0</text>
+<text x="734" y="250" font-size="12" font-weight="bold" fill="#26215C">GND</text>
+
+<!-- Legende -->
+<text x="20" y="318" font-size="13" fill="#2C2C2A"><tspan font-weight="bold">GPIO1</tspan> hört mit, was das 2095 zum Recorder schickt: Programm vom 2090 zum ESP (PGM 2).</text>
+<text x="20" y="342" font-size="13" fill="#2C2C2A"><tspan font-weight="bold">GPIO0</tspan> spielt das Band ab wie ein Kassettenrecorder: Programm vom ESP zum 2090 (PGM 1).</text>
+<text x="20" y="366" font-size="13" fill="#2C2C2A">Die Widerstände schützen die Ein- und Ausgänge; ein Spannungsteiler ist nicht nötig.</text>
+<text x="20" y="400" font-size="13" font-weight="bold" fill="#A32D2D">Steckt das 2095 am 2090, keine Verbindung vom ESP2090 zu den Eingängen 1–4 des 2090!</text>
+</g>
+</svg>

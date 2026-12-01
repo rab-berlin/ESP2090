@@ -85,7 +85,7 @@ def stop_matrix_tasks():
     global matrix_display_task_handle, matrix_task_handle, matrix_tasks_running, matrix_asleep
 
     if not matrix_tasks_running:
-        log("Matrix already stopped")
+        log("LED task already stopped")
         return
 
     if matrix_display_task_handle:

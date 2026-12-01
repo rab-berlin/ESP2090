@@ -15,10 +15,25 @@ LOG_SIZE = 40
 log_buffer = []
 log_version = 0
 
+# Zeitstempel: Uhrzeit (die Weboberflaeche stellt die Uhr beim Laden, set_clock) oder, solange
+# sie nicht gestellt ist, Sekunden seit dem Start ("+12s").
+clock_set = False
+
+def set_clock(y, mo, d, h, mi, s):
+    global clock_set
+    machine.RTC().datetime((y, mo, d, 0, h, mi, s, 0))
+    clock_set = True
+
+def stamp():
+    if clock_set:
+        t = time.localtime()
+        return "{:02d}:{:02d}:{:02d}".format(t[3], t[4], t[5])
+    return "+{}s".format(time.ticks_ms() // 1000)
+
 def log(msg):
     global log_version
     log_version += 1
-    msg = str(msg)[:100]
+    msg = "[" + stamp() + "] " + str(msg)[:100]
     log_buffer.append(msg)
     if len(log_buffer) > LOG_SIZE:
         log_buffer.pop(0)
@@ -175,13 +190,21 @@ buzzer_pwm.duty_u16(0)
 beep_queue = []
 BEEP_QUEUE_MAX = 32     # mehr Toene warten nicht; weitere beep() werden ignoriert
 
+buzzer_on = True        # Hauptschalter (Weboberflaeche): aus = kein beep(), kein Mithoeren beim Tape
+
 def beep(freq, duration_ms=None):
-    if len(beep_queue) < BEEP_QUEUE_MAX:
+    if buzzer_on and len(beep_queue) < BEEP_QUEUE_MAX:
         beep_queue.append((freq, duration_ms))
 
 def stop_sound():
     beep_queue.clear()
     buzzer_pwm.duty_u16(0)
+
+def set_buzzer(on):
+    global buzzer_on
+    buzzer_on = bool(on)
+    if not buzzer_on:
+        stop_sound()
 
 async def buzzer_play_task():
     while True:

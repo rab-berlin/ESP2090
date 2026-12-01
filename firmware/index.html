@@ -74,19 +74,6 @@ button {
     cursor: not-allowed;
     box-shadow: 0 5px 0 #550000;
 }
-#status {
-    color: #ff0;
-    font-weight: bold;
-}
-#status {
-    margin-top:12px;
-}
-#status.error {
-    color: #f66;
-}
-#status.warn {
-    color: #fa0;
-}
 .flex-row {
     display:flex;
     flex-wrap:wrap;
@@ -99,7 +86,7 @@ button {
     display:flex;
     flex-direction:column;
 }
-/* Datei-Zeile: Eingabefeld passt sich an, Buttons brechen nicht um */
+/* unter dem Editor: Zeile 1 Modus (Script | MIC), Zeile 2 alles andere in einer Zeile */
 #file-row {
     display:flex;
     flex-wrap:nowrap;
@@ -107,14 +94,20 @@ button {
     gap:6px;
     margin-top:5px;
 }
-#file-row input#fname {
-    flex:1 1 auto;
-    min-width:90px;
-}
-#file-row button {
+#file-row button, #file-row select {
     flex:0 0 auto;
     margin:0;
-    padding:10px 14px;
+    height:42px;
+    padding:0 8px;
+    font-size:15px;
+}
+#file-row select#xferMode {
+    flex:0 1 auto;
+    min-width:0;
+    max-width:190px;
+}
+#file-row span {
+    display:contents;
 }
 /* Log: ca. 60 Zeichen breit, laengere Meldungen (max. 100) werden umgebrochen */
 #live-container {
@@ -134,13 +127,63 @@ button {
     justify-content:center;
     gap:10px;
 }
-input#fname {
+#curName {
+    margin-top:4px;
+    min-height:1.3em;
+    color:#0f0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    min-width:0;
+}
+#nameDlg {
+    background:#222;
+    color:#eee;
+    border:1px solid #777;
+    border-radius:8px;
+    padding:14px;
+    min-width:260px;
+}
+#nameDlg::backdrop {
+    background:rgba(0,0,0,.6);
+}
+#dlgTitle {
+    font-weight:bold;
+    margin-bottom:8px;
+}
+#dlgName {
+    width:100%;
+    box-sizing:border-box;
     font-size:16px;
-    padding:4px 6px;
+    padding:6px;
     background:#111;
     color:#0f0;
     border:1px solid #555;
     border-radius:4px;
+}
+#dlgList {
+    max-height:180px;
+    overflow-y:auto;
+    margin-top:6px;
+}
+#dlgList div {
+    padding:4px 6px;
+    cursor:pointer;
+    border-radius:3px;
+}
+#dlgList div:hover {
+    background:#444;
+}
+#dlgMsg {
+    color:#f66;
+    min-height:1.2em;
+    margin-top:4px;
+}
+#dlgBtns {
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:6px;
 }
 
 /* LED-Matrix (rechte Spalte), darunter LED Start/Stop mit Zustand */
@@ -212,7 +255,7 @@ button.ctl {
     box-shadow:0 0 6px 1px #e44;
 }
 /* Dateiauswahl als Feld neben "Upload" (echtes Eingabefeld versteckt) */
-#buschfile, #pcfile {
+#pcfile {
     display:none;
 }
 /* Autostart: Script unter der Dateizeile, LED neben dem LED-Button */
@@ -239,26 +282,6 @@ label.auto-row input, .auto-row input {
     color:#0f0;
     overflow:hidden;
     text-overflow:ellipsis;
-}
-#buschpick {
-    flex:1;
-    min-width:0;
-    height:42px;
-    box-sizing:border-box;
-    padding:0 8px;
-    display:flex;
-    align-items:center;
-    background:#111;
-    color:#0f0;
-    border:1px solid #555;
-    border-radius:4px;
-    cursor:pointer;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-}
-#buschpick.empty {
-    color:#888;
 }
 #matrix-container {
     width:292px;
@@ -294,24 +317,49 @@ label.auto-row input, .auto-row input {
     <div id="editor-container">
         <textarea id="code"></textarea>
 
-        <div id="file-row">
-            <input id="fname" list="fname_list" type="text" size="1"
-                   placeholder="filename.py" aria-label="Filename">
-            <datalist id="fname_list"></datalist>
+        <dialog id="nameDlg">
+            <div id="dlgTitle"></div>
+            <input id="dlgName" type="text" autocomplete="off" aria-label="File name">
+            <div id="dlgList"></div>
+            <div id="dlgMsg"></div>
+            <div id="dlgBtns"><button id="dlgCancel">Cancel</button><button id="dlgOk">OK</button></div>
+        </dialog>
 
-            <button onclick="save()">Save</button>
-            <button onclick="load()" title="Load the file from the ESP">Load</button>
-            <button onclick="pcFile.click()" title="Load a .py file from your computer">PC…</button>
-            <input type="file" id="pcfile" accept=".py,.txt">
-            <button onclick="run()">Run</button>
-            <button onclick="stop()">Stop</button>
+        <div id="file-row">
+            <select id="modeSel" autocomplete="off" onchange="setMode(this.value)" aria-label="Type" title="Userscripts (Python) or MIC programs">
+                <option value="script" selected>Script</option>
+                <option value="mic">MIC</option>
+            </select>
+            <select autocomplete="off" onchange="loadMenu(this)" aria-label="Load">
+                <option value="" selected hidden>Load</option>
+                <option value="esp">from ESP</option>
+                <option value="pc">from PC</option>
+            </select>
+            <select autocomplete="off" onchange="saveMenu(this)" aria-label="Save">
+                <option value="" selected hidden>Save</option>
+                <option value="esp">to ESP</option>
+                <option value="pc">to PC</option>
+            </select>
+            <input type="file" id="pcfile" accept=".py">
+            <span id="actScript">
+                <button onclick="run()">Run</button>
+                <button onclick="stop()">Stop</button>
+            </span>
+            <span id="actMic" style="display:none">
+                <select id="xferMode" autocomplete="off" aria-label="Transfer">
+                    <option value="up-direct">&rarr; 2090 (via Inputs)</option>
+                    <option value="up-tone">&rarr; 2090 (via 2095)</option>
+                    <option value="down-tone">&rarr; ESP (via 2095)</option>
+                </select>
+                <button id="xferStart" onclick="xferStart()">Start</button>
+            </span>
         </div>
+        <div id="curName" title="Current file"></div>
         <div class="auto-row" id="autoScriptRow">
             <label title="Start this script after power-up (uses the filename above)">
                 <input type="checkbox" id="autoScript" onchange="autostartScript(this.checked)">Autostart script</label>
             <span id="autoName"></span>
         </div>
-        <div id="status"></div>
     </div>
 
     <!-- Live Console Column -->
@@ -335,13 +383,11 @@ label.auto-row input, .auto-row input {
                 <span id="ledState" class="off" title="LED matrix inactive"><span class="dot"></span></span>
             </div>
             <div class="ctl-row">
-                <button class="ctl" onclick="buschUpload()" title="On the 2090: press HALT PGM 1 first">Upload</button>
-                <input type="file" id="buschfile" accept=".mic,.txt">
-                <div id="buschpick" class="empty" title="Choose a .mic file"
-                     onclick="document.getElementById('buschfile').click()">choose .mic file…</div>
+                <button class="ctl" onclick="resetESP()">ESP Reset</button>
+                <label class="auto-row" title="Buzzer on/off: beep() in scripts and the sound while transferring tapes">
+                    <input type="checkbox" id="buzzerOn" checked onchange="setBuzzer(this.checked)">Buzzer</label>
             </div>
             <div class="ctl-row">
-                <button class="ctl" onclick="resetESP()">ESP Reset</button>
                 <label class="auto-row" title="Orientation of the LED matrix (rotate clockwise)">LED rotation
                     <select id="ledRot" title="Orientation of the LED matrix (rotate clockwise)" onchange="setRotation(this.value)">
                         <option value="0">0&deg;</option><option value="90">90&deg;</option>
@@ -355,48 +401,123 @@ label.auto-row input, .auto-row input {
 
 <script>
 const codeBox = document.getElementById("code");
-const inputFilename = document.getElementById("fname");
-const datalistFilename = document.getElementById("fname_list");
+// Dateiname immer mit Endung anzeigen (.py oder .mic)
+function shown(n){ return mode == "mic" ? n + ".mic" : n; }
+
+// Aktueller Dateiname des Modus (kein Eingabefeld): wird in der Modus-Zeile angezeigt
+const curName = document.getElementById("curName");
+const inputFilename = {
+    _v: "",
+    get value(){ return this._v; },
+    set value(v){ this._v = v || ""; curName.textContent = this._v ? shown(this._v) : ""; }
+};
 const consoleLog = document.getElementById("log");
-const statusBox = document.getElementById("status");
+const statusBox = null;      // Meldungen stehen im Log-Fenster
 const btnG = document.getElementById("btnG");
 const btnH = document.getElementById("btnH");
 
 let allFiles = [];
 let scriptRunning = false;
 
-// File List
+// Modus: "script" (Userscripts) oder "mic" (MIC-Programme); jeder Modus hat Name und Text fuer sich
+let mode = "script";
+const buf = {script: "", mic: ""};
+const names = {script: "", mic: "prog1"};
+const lists = {script: [], mic: []};
+const NAME_RE = /^[A-Za-z0-9_-]{1,24}$/;
+
+// File List (Userscripts)
 async function loadFileList() {
     try {
         let r = await fetch("/list_py");
         allFiles = await r.json();
-
-        datalistFilename.innerHTML = "";
-        allFiles.forEach(f => {
-            let opt = document.createElement("option");
-            opt.value = f;
-            datalistFilename.appendChild(opt);
-        });
-
-        if(allFiles.length>0 && !inputFilename.value) inputFilename.value = allFiles[0];
+        lists.script = allFiles;
+        if (mode == "script"){
+            if(allFiles.length>0 && !inputFilename.value) inputFilename.value = allFiles[0];
+        }
     } catch(e) {
         console.error("Failed to load file list", e);
     }
 }
 window.addEventListener("load", loadFileList);
 
-// Statuszeile: Antwort des ESP anzeigen
+// Der Browser stellt Auswahlfelder nach einem Neuladen oder "Zurueck" oft selbst wieder her
+// (Feld zeigt MIC, die Seite ist aber im Script-Modus). Das Feld folgt deshalb immer dem Modus.
+const modeSel = document.getElementById("modeSel");
+function syncModeSelect(){ modeSel.value = mode; }
+window.addEventListener("pageshow", syncModeSelect);
+
+function setMode(m){
+    if (m == mode){ syncModeSelect(); return; }
+    buf[mode] = codeBox.value;
+    names[mode] = inputFilename.value;
+    mode = m;
+    codeBox.value = buf[m];
+    inputFilename.value = names[m];
+    let mic = m == "mic";
+    document.getElementById("actScript").style.display = mic ? "none" : "";
+    document.getElementById("actMic").style.display = mic ? "" : "none";
+    document.getElementById("autoScriptRow").style.display = mic ? "none" : "";
+    codeBox.placeholder = mic ? "One instruction per line (3 hex digits), e.g. F08; text after it is a comment" : "";
+    pcFile.accept = mic ? ".mic,.txt" : ".py";
+    if (mic && scriptRunning) stop();         // nie beides zugleich
+    syncModeSelect();
+    if (mic) loadMics();
+}
+
+// Meldungen der Oberflaeche stehen im Log-Fenster, nach Uhrzeit zwischen die Zeilen vom ESP
+// einsortiert (beide haben "[hh:mm:ss] "; die Uhr des ESP wird beim Laden der Seite gestellt).
+let espLog = "";
+const ownLines = [];
+function lineTime(l){
+    let m = /^\[(\d\d:\d\d:\d\d)\]/.exec(l);
+    return m ? m[1] : null;          // null: Zeile von vor dem Stellen der Uhr ("[+12s]"), also aelter
+}
+function renderLog(){
+    let esp = espLog ? espLog.split("\n") : [], out = [], i = 0, j = 0;
+    while (i < esp.length || j < ownLines.length){
+        if (j >= ownLines.length) out.push(esp[i++]);
+        else if (i >= esp.length) out.push(ownLines[j++]);
+        else {
+            let te = lineTime(esp[i]);
+            if (te === null || te <= lineTime(ownLines[j])) out.push(esp[i++]);
+            else out.push(ownLines[j++]);
+        }
+    }
+    consoleLog.innerText = out.join("\n");
+    consoleLog.scrollTop = consoleLog.scrollHeight;
+}
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
 function showStatus(box, text, isError){
-    box.innerText = text;
-    box.className = isError ? "error" : (text.indexOf("warning:") >= 0 ? "warn" : "");
+    let d = new Date();
+    ownLines.push("[" + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()) + "] " + (isError ? "! " : "") + text);
+    while (ownLines.length > 8) ownLines.shift();
+    renderLog();
+}
+
+// Uhr des ESP stellen (nur wenn /status "clk": 0 meldet, z. B. nach einem Neustart)
+let clockSyncing = false;
+async function syncClock(){
+    if (clockSyncing) return;
+    clockSyncing = true;
+    let d = new Date();
+    try {
+        await fetch("/time?y=" + d.getFullYear() + "&mo=" + (d.getMonth() + 1) + "&d=" + d.getDate() +
+                    "&h=" + d.getHours() + "&mi=" + d.getMinutes() + "&s=" + d.getSeconds(), {method:"POST"});
+    } catch(e) {
+        console.error("Failed to set the clock", e);
+    }
+    setTimeout(() => { clockSyncing = false; }, 5000);
 }
 
 // Anfrage senden, Antworttext in der Statuszeile anzeigen
-async function request(url, options){
+// skip: Antworten, die der ESP schon selbst ins Log schreibt, werden nicht noch einmal gemeldet
+async function request(url, options, skip){
     try {
         let r = await fetch(url, options);
         let t = await r.text();
-        showStatus(statusBox, r.ok ? t : "Error " + r.status + ": " + t, !r.ok);
+        if (!(r.ok && skip && skip.test(t)))
+            showStatus(statusBox, r.ok ? t : "Error " + r.status + ": " + t, !r.ok);
         return r.ok ? t : null;
     } catch(e) {
         showStatus(statusBox, "Error: no connection to ESP (" + e + ")", true);
@@ -404,50 +525,177 @@ async function request(url, options){
     }
 }
 
-// Dateiname aus dem Eingabefeld: ".py" ergaenzen, URL-kodiert
-function scriptParam(){
-    let name = inputFilename.value.trim();
-    if (!name){ showStatus(statusBox, "Please enter a filename.", true); return null; }
-    if (!name.endsWith(".py")) name += ".py";
+// Namensdialog (Save/Load/Start): Namen eintippen oder aus der Liste der ESP-Dateien waehlen.
+// Rueckgabe: gueltiger Name (Script: mit ".py", MIC: ohne ".mic") oder null bei Abbruch.
+const nameDlg = document.getElementById("nameDlg");
+const dlgName = document.getElementById("dlgName");
+const dlgMsg = document.getElementById("dlgMsg");
+
+// Namen pruefen: Script endet auf .py, MIC auf .mic; die jeweils andere Endung wird abgewiesen.
+// Rueckgabe: Name (Script mit ".py", MIC ohne ".mic") oder null; dlgErr nennt den Grund.
+let dlgErr = "";
+function checkName(n){
+    n = n.trim();
+    if (mode == "mic"){
+        if (/\.py$/i.test(n)){ dlgErr = "That is a script name (.py), but this is MIC mode."; return null; }
+        n = n.replace(/\.mic$/i, "");
+        if (NAME_RE.test(n)) return n;
+        dlgErr = "MIC name: 1-24 letters, digits, - or _ (.mic is added)";
+        return null;
+    }
+    if (/\.mic$/i.test(n)){ dlgErr = "That is a MIC name (.mic), but this is Script mode."; return null; }
+    if (!/\.[A-Za-z0-9]+$/.test(n)) n += ".py";
+    if (!/\.py$/.test(n)){ dlgErr = "Scripts end with .py"; return null; }
+    if (/^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,39}$/.test(n)) return n;
+    dlgErr = "Script name: letters, digits, - _ . (max. 40)";
+    return null;
+}
+
+function askName(title, checkOverwrite){
+    return new Promise(resolve => {
+        let value = null;
+        document.getElementById("dlgTitle").textContent = title;
+        dlgName.value = inputFilename.value ? shown(inputFilename.value) : "";
+        dlgMsg.textContent = "";
+        let list = document.getElementById("dlgList");
+        list.innerHTML = "";
+        lists[mode].forEach(f => {
+            let d = document.createElement("div");
+            d.textContent = shown(f);
+            d.onclick = () => { dlgName.value = shown(f); dlgName.focus(); };
+            d.ondblclick = () => { dlgName.value = shown(f); ok(); };
+            list.appendChild(d);
+        });
+        function ok(){
+            let n = checkName(dlgName.value);
+            if (!n){ dlgMsg.textContent = dlgErr; return; }
+            if (checkOverwrite && lists[mode].includes(n) && n !== inputFilename.value &&
+                !confirm("Overwrite " + shown(n) + " on the ESP?")) return;
+            value = n;
+            nameDlg.close();
+        }
+        document.getElementById("dlgOk").onclick = ok;
+        document.getElementById("dlgCancel").onclick = () => nameDlg.close();
+        dlgName.onkeydown = e => { if (e.key == "Enter"){ e.preventDefault(); ok(); } };
+        nameDlg.onclose = () => resolve(value);
+        nameDlg.showModal();
+        dlgName.select();
+    });
+}
+
+// Script: URL-Parameter fuer den aktuellen Namen; ohne Namen (oder mit title) wird gefragt
+async function scriptParam(title){
+    let name = inputFilename.value;
+    if (title || !name) name = await askName(title || "Save script as", !!title);
+    if (!name) return null;
     inputFilename.value = name;
     return "name=" + encodeURIComponent("userscripts/" + name);
 }
 
 // Save / Load / Run / Stop
 async function save(){
-    let p = scriptParam(); if (!p) return;
+    if (mode == "mic"){
+        let name = await askName("Save MIC to ESP", true); if (!name) return;
+        inputFilename.value = name;
+        await request("/mic_save?name=" + encodeURIComponent(name), {method:"POST", body:codeBox.value, headers:{"Content-Type":"text/plain"}});
+        loadMics();
+        return;
+    }
+    let p = await scriptParam("Save script to ESP"); if (!p) return;
     await request("/save?" + p, {method:"POST", body:codeBox.value});
     await loadFileList();
 }
 
+// Datei vom ESP holen, ohne den Inhalt in die Meldungen zu schreiben
+async function fetchText(url){
+    try {
+        let r = await fetch(url);
+        let t = await r.text();
+        if (r.ok) return t;
+        showStatus(statusBox, "Error " + r.status + ": " + t, true);
+    } catch(e) {
+        showStatus(statusBox, "Error: no connection to ESP (" + e + ")", true);
+    }
+    return null;
+}
+
 async function load(){
-    let p = scriptParam(); if (!p) return;
-    let t = await request("/load?" + p);
+    if (mode == "mic"){
+        await loadMics();
+        let name = await askName("Load MIC from ESP"); if (!name) return;
+        let t = await fetchText("/mic_file?name=" + encodeURIComponent(name));
+        if (t !== null){ inputFilename.value = name; codeBox.value = t; showStatus(statusBox, "Loaded " + shown(name), false); }
+        return;
+    }
+    await loadFileList();
+    let name = await askName("Load script from ESP"); if (!name) return;
+    let t = await fetchText("/load?name=" + encodeURIComponent("userscripts/" + name));
     if (t !== null){
+        inputFilename.value = name;
         codeBox.value = t;
-        showStatus(statusBox, "Loaded " + inputFilename.value, false);
+        showStatus(statusBox, "Loaded " + name, false);
     }
 }
 
 // Run speichert vorher auf dem ESP: gestartet wird, was im Editor steht
 async function run(){
-    let p = scriptParam(); if (!p) return;
+    let p = await scriptParam(); if (!p) return;
     let saved = await request("/save?" + p, {method:"POST", body:codeBox.value});
     if (saved === null) return;
     await loadFileList();
-    await request("/run?" + p);
+    await request("/run?" + p, undefined, /^Started /);
 }
 
-// Script vom PC laden: nur in den Editor, gespeichert wird mit Save (oder Run)
+// Datei vom PC laden: nur in den Editor, gespeichert wird mit Save (oder Run)
 const pcFile = document.getElementById("pcfile");
 pcFile.addEventListener("change", async () => {
     let file = pcFile.files[0];
-    if (!file) return;
-    codeBox.value = await file.text();
-    inputFilename.value = file.name.endsWith(".py") ? file.name : file.name + ".py";
-    showStatus(statusBox, "Loaded " + file.name + " from PC (not yet saved on ESP)", false);
     pcFile.value = "";      // dieselbe Datei kann noch einmal gewaehlt werden
+    if (!file) return;
+    let isMic = /\.(mic|txt)$/i.test(file.name), isPy = /\.py$/i.test(file.name);
+    if (mode == "mic" && !isMic){
+        showStatus(statusBox, file.name + " is not a MIC file (.mic). Switch to Script to load it.", true);
+        return;
+    }
+    if (mode == "script" && !isPy){
+        showStatus(statusBox, file.name + " is not a script (.py)" + (isMic ? ". Switch to MIC to load it." : "."), true);
+        return;
+    }
+    let text = await file.text();
+    if (mode == "mic"){
+        if (micInstructions(text).length === 0){
+            showStatus(statusBox, file.name + " has no valid MIC instructions.", true);
+            return;
+        }
+        inputFilename.value = file.name.replace(/\.[^.]*$/, "").replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 24);
+    } else {
+        inputFilename.value = file.name;
+    }
+    codeBox.value = text;
+    showStatus(statusBox, "Loaded " + file.name + " from PC (not yet saved on ESP)", false);
 });
+
+// Save/Load als Auswahl: ESP oder PC
+function saveMenu(sel){
+    let v = sel.value; sel.value = "";
+    if (v == "esp") save(); else if (v == "pc") toPC();
+}
+function loadMenu(sel){
+    let v = sel.value; sel.value = "";
+    if (v == "esp") load(); else if (v == "pc") pcFile.click();
+}
+
+// Editorinhalt als Datei auf den PC speichern (Name wird im Dialog bestaetigt)
+async function toPC(){
+    let name = await askName("Save to PC as"); if (!name) return;
+    inputFilename.value = name;
+    if (mode == "mic") name += ".mic";
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([codeBox.value], {type:"text/plain"}));
+    a.download = name;
+    a.click();
+    showStatus(statusBox, "Saved " + name + " on the PC", false);
+}
 
 // Autostart: Zustand vom ESP holen und anzeigen; Aenderungen sofort speichern
 const autoLed = document.getElementById("autoLed");
@@ -469,6 +717,23 @@ async function loadAutostart(){
     }
 }
 window.addEventListener("load", loadAutostart);
+
+// Buzzer insgesamt an/aus (auf dem ESP gespeichert)
+const buzzerOn = document.getElementById("buzzerOn");
+async function loadBuzzer(){
+    try {
+        let r = await fetch("/buzzer");
+        buzzerOn.checked = !!(await r.json()).on;
+    } catch(e) {
+        console.error("Failed to load buzzer state", e);
+    }
+}
+window.addEventListener("load", loadBuzzer);
+async function setBuzzer(on){
+    // Der Zustand steht am Haekchen; die Antwort ({"on": 0}) kommt nicht ins Log, nur Fehler
+    let t = await request("/buzzer?on=" + (on ? 1 : 0), {method:"POST"}, /^\{"on":/);
+    if (t === null) loadBuzzer();
+}
 
 // Ausrichtung der LED-Matrix: Drehung im Uhrzeigersinn, auf dem ESP gespeichert.
 // Die Vorschau hier bleibt aufrecht, gedreht werden nur die echten LEDs.
@@ -494,6 +759,98 @@ async function setRotation(deg){
         showStatus(statusBox, "Error: no connection to ESP (" + e + ")", true);
     }
     loadRotation();
+}
+
+// Transfer: MIC-Programme zum 2090 (ueber die Eingaenge oder als Kassettenton ueber das 2095)
+// und vom 2095 holen. Aufnahme und Wiedergabe laufen blockierend, die Seite steht dann still;
+// nur das Warten auf den ersten Ton laesst sich abbrechen (Start-Knopf wird zu "Cancel").
+const xferSel = document.getElementById("xferMode");
+const xferStartBtn = document.getElementById("xferStart");
+const XFER = {"up-direct": ["up", "direct"], "up-tone": ["up", "tone"], "down-tone": ["down", "tone"]};
+let xferArmed = false;
+let xferTimer = null;
+let xferPending = null;      // Name der erwarteten Aufnahme; danach wird sie in den Editor geladen
+
+async function loadMics(){
+    try {
+        let r = await fetch("/mics");
+        if (!r.ok) return;
+        let j = await r.json();
+        lists.mic = j.files.map(f => f.name);
+        setArmed(j.state == 1);
+        return j.state;
+    } catch(e) {
+        console.error("Failed to load MIC list", e);
+    }
+}
+window.addEventListener("load", loadMics);
+
+function setArmed(on){
+    xferArmed = on;
+    xferStartBtn.textContent = on ? "Cancel" : "Start";
+}
+
+// Nach dem Start: Zustand abfragen, bis die Aufnahme vorbei ist (waehrend sie laeuft, antwortet der ESP nicht)
+function xferWatch(tries){
+    clearTimeout(xferTimer);
+    xferTimer = setTimeout(async ()=>{
+        let st = await loadMics();
+        if (st === undefined || st > 0){
+            if ((tries || 0) < 200) xferWatch((tries || 0) + 1);
+            return;
+        }
+        finishDownload();
+    }, 2000);
+}
+
+async function finishDownload(){
+    let name = xferPending;
+    xferPending = null;
+    if (!name) return;
+    try {
+        let r = await fetch("/mic_file?name=" + encodeURIComponent(name));
+        if (!r.ok){ showStatus(statusBox, "Nothing recorded (see the log)", true); return; }
+        let t = await r.text();
+        buf.mic = t;
+        names.mic = name;
+        if (mode == "mic"){ codeBox.value = t; inputFilename.value = name; }
+        showStatus(statusBox, "Loaded " + name + ".mic into the editor", false);
+    } catch(e) {
+        showStatus(statusBox, "Error: no connection to ESP (" + e + ")", true);
+    }
+}
+
+async function xferStart(){
+    if (xferArmed){
+        xferPending = null;
+        await request("/xfer?action=stop", {method:"POST"}, /^Cancelled$/);
+        setTimeout(loadMics, 300);
+        return;
+    }
+    let [dir, via] = XFER[xferSel.value];
+    let url = "/xfer?dir=" + dir + "&via=" + via;
+    let opts = {method:"POST"};
+    let name = null;
+    if (dir == "up"){
+        // gesendet wird, was im Editor steht
+        let instr = micInstructions(codeBox.value);
+        if (instr.length === 0){ showStatus(statusBox, "No valid instructions in the editor.", true); return; }
+        if (instr.length > MIC_MAX_STEPS){
+            showStatus(statusBox, instr.length + " instructions - the 2090 has only " + MIC_MAX_STEPS + " program steps.", true);
+            return;
+        }
+        opts.body = instr.join("\n") + "\n";
+        opts.headers = {"Content-Type": "text/plain"};
+    } else {
+        if (!(name = await askName("Name for the recording", true))) return;
+        url += "&name=" + encodeURIComponent(name);
+    }
+    let t = await request(url, opts, /^(Waiting for the tape|Playing the tape|MIC transfer done)/);
+    if (t === null) return;
+    if (dir == "down"){ xferPending = name; setArmed(true); xferWatch(); }
+    else {
+        setTimeout(loadMics, 1000);
+    }
 }
 
 // Firmware-Version und freier Speicher des ESP klein neben dem Titel: "v1.9 (85 KB free)".
@@ -538,12 +895,16 @@ async function setAutostart(query){
 
 function autostartScript(on){
     if (!on){ setAutostart("script="); return; }
-    let p = scriptParam();
-    if (!p){ autoScript.checked = false; return; }
-    setAutostart(p.replace("name=", "script="));
+    let name = inputFilename.value;
+    if (!name){
+        showStatus(statusBox, "Save or load a script first.", true);
+        autoScript.checked = false;
+        return;
+    }
+    setAutostart("script=" + encodeURIComponent("userscripts/" + name));
 }
 
-async function stop(){ await request("/stop"); }
+async function stop(){ await request("/stop", undefined, /^Stopped$/); }
 
 // LED-Matrix: 64 Kreise, oberste Zeile zuerst
 // Testschalter ueber die Adresse, z. B. http://esp/?poll=1000&px=0&con=0
@@ -568,15 +929,6 @@ function showMatrixState(on, asleep){
     ledState.title = !on ? "LED matrix inactive" : asleep ? "LED matrix asleep (2090 sent ACK 15)" : "LED matrix active";
 }
 
-// Dateiauswahl: Name im Feld neben "Upload" anzeigen
-const buschFile = document.getElementById("buschfile");
-const buschPick = document.getElementById("buschpick");
-buschFile.addEventListener("change", ()=>{
-    let f = buschFile.files[0];
-    buschPick.textContent = f ? f.name : "choose .mic file…";
-    buschPick.classList.toggle("empty", !f);
-    if (f) showStatus(statusBox, "On the 2090: press HALT PGM 1, then Upload.", false);
-});
 const matrixGrid = document.getElementById("matrix");
 const leds = [];
 for (let i = 0; i < 64; i++){
@@ -621,12 +973,13 @@ async function pollStatus(){
         let s = await r.json();
 
         if (s.log !== undefined){
-            consoleLog.innerText = s.log;
-            consoleLog.scrollTop = consoleLog.scrollHeight;
+            espLog = s.log;
+            renderLog();
         }
         logVersion = s.lv;
 
         scriptRunning = s.running === 1;
+        if (s.clk === 0) syncClock();
         if (s.mem !== undefined){
             let now = Date.now();
             memSamples.push([now, s.mem]);
@@ -667,32 +1020,6 @@ function micInstructions(text){
   if (/^[0-9A-F]{3}$/.test(instr)) out.push(instr);
  }
  return out;
-}
-
-async function buschUpload(){
- let file=buschFile.files[0];
- if(!file){ showStatus(statusBox, "No file selected.", true); return; }
-
- let instr = micInstructions(await file.text());
- if (instr.length === 0){
-  showStatus(statusBox, "No valid instructions found in the file.", true);
-  return;
- }
- if (instr.length > MIC_MAX_STEPS){
-  showStatus(statusBox, instr.length + " instructions – the 2090 has only " + MIC_MAX_STEPS + " program steps.", true);
-  return;
- }
-
- let fd=new FormData();
- fd.append("file", new Blob([instr.join("\n") + "\n"], {type: "text/plain"}), file.name);
- showStatus(statusBox, "Transferring " + instr.length + " instructions (approx. " + Math.ceil(instr.length * 0.13) + " s, 2090 in PGM 1) ...", false);
- try {
-  let r=await fetch("/busch_upload",{method:"POST",body:fd});
-  let t=await r.text();
-  showStatus(statusBox, r.ok ? t + " - now press RESET on the 2090" : "Error " + r.status + ": " + t, !r.ok);
- } catch(e) {
-  showStatus(statusBox, "Error: no connection to ESP (" + e + ")", true);
- }
 }
 
 // Controls

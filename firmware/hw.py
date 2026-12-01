@@ -23,3 +23,10 @@ GPIO_IN_REG = 0x6000403C
 
 LED_PIN = 2        # Daten der LED-Matrix (WS2812, 8 x 8)
 BUZZER_PIN = 10    # passiver Piezo
+
+# Kassettensignal (tape.py): drei Toene 480 / 960 / 1920 Hz.
+# GPIO0 und GPIO1 liegen am Stecker J2 und sind keine Strapping-Pins (GPIO9 = BOOT waere einer).
+TAPE_IN_PIN = 1    # Eingang (ADC1 Kanal 1), 3,3 V - nicht 5-V-fest!
+TAPE_IN_ADC = True # True: Signal (z. B. 0..264 mV) direkt ueber ca. 1 kOhm, ADC mit Software-Schwelle.
+                   # False: Pegelwandler/Komparator davor, GPIO1 als normaler Eingang (schneller, genauer).
+TAPE_OUT_PIN = 0   # Ausgang (PWM, 3,3 V)

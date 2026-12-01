@@ -16,6 +16,7 @@ Vom einfachen Blinklicht über anpassbaren Zufallszahlengenerator, 2095-Tape-Emu
 - [Warum nur, warum?](#warum-nur-warum)
 - [Schaltung](#schaltung) – [Stromversorgung](#stromversorgung)
 - [Schnellstart: Firmware installieren](#schnellstart-firmware-installieren)
+- [Programme übertragen – direkt oder mit dem Cassetten-Interface 2095](#programme-übertragen--direkt-oder-mit-dem-cassetten-interface-2095)
 - [Was kann ich damit machen?](#was-kann-ich-damit-machen)
 - [Userscripts: der ESP2090 als Peripherie](#userscripts-der-esp2090-als-peripherie)
 - [Die LED-Matrix als Bildschirm](#die-led-matrix-als-bildschirm)
@@ -124,7 +125,7 @@ Es ist zu beachten, dass der 74HCT244 maximal 20 mA an seinen Ausgängen liefert
 
 Das ESP2090-Studio bekommt seine 5 Volt über die USB-C-Buchse des ESP32-C3 SuperMini – entweder vom PC oder von einem USB-Netzteil (5 V, Typ C). Von dort laufen sie über den 5V-Pin des SuperMini zu den ICs, den Levelshiftern und der LED-Matrix. Vom Microtronic kommt kein Strom: Mit ihm sind nur die Masse und die Signalleitungen verbunden, der 2090 behält seine eigene Versorgung.
 
-Der größte Verbraucher ist die LED-Matrix. 64 LEDs in voller Helligkeit (weiß) würden bis zu 3,8 A ziehen – das schafft weder ein PC-Port (500 mA bei USB 2.0, 900 mA bei USB 3) noch die Leiterbahnen des SuperMini. Die Firmware begrenzt deshalb den Strom der Matrix (`LED_MAX_MA = 250` in `main.py`). Das reicht auch am PC-Port. Mit eigenem Netzteil ab 2 A kann man den Wert bis etwa 1000 erhöhen. Ist der PC angeschlossen, hängt übrigens die Masse des 2090 über das ESP2090 an der PC-Masse – in der Regel kein Problem, aber gut zu wissen.
+Der größte Verbraucher ist die LED-Matrix. 64 LEDs in voller Helligkeit (weiß) würden bis zu 3,8 A ziehen – das schafft weder ein PC-Port (500 mA bei USB 2.0, 900 mA bei USB 3) noch die Leiterbahnen des SuperMini. Die Firmware begrenzt deshalb den Strom der Matrix (`LED_MAX_MA = 250` in `core.py`). Das reicht auch am PC-Port. Mit eigenem Netzteil ab 2 A kann man den Wert bis etwa 1000 erhöhen. Ist der PC angeschlossen, hängt übrigens die Masse des 2090 über das ESP2090 an der PC-Masse – in der Regel kein Problem, aber gut zu wissen.
 
 **Reihenfolge beim Einschalten:** Ist der ESP stromlos, der Microtronic aber eingeschaltet, fließen je Ausgang des 74HCT244 etwa 4 mA Richtung ESP. Dadurch leuchtet sogar die LED auf dem ESP32-C3. Das ist nur kosmetisch und schadet nicht, denn die Ausgänge dürfen bis 15 mA liefern. Am besten aber immer **zuerst den ESP einschalten**, dann den 2090 – dann sind alle Verbindungen hochohmig. Beim Ausschalten umgekehrt.
 
@@ -134,8 +135,68 @@ Die ausführliche Anleitung mit Fehlersuche steht in [firmware/ANLEITUNG.md](fir
 
 1. **MicroPython flashen** (einmalig): [Thonny](https://thonny.org) installieren, ESP per USB-C anschließen (ein Datenkabel, kein reines Ladekabel). Unter *Werkzeuge → Optionen → Interpreter* „MicroPython (ESP32)“ wählen und *MicroPython installieren* mit Familie und Variante **ESP32-C3**. Erprobt mit MicroPython 1.27.0 und 1.29.0. Wird der ESP nicht erkannt: BOOT-Taste beim Einstecken gedrückt halten.
 2. **WLAN eintragen:** `wifi.json.beispiel` als `wifi.json` kopieren und WLAN-Name und Passwort eintragen. Ohne diese Datei öffnet der ESP ein eigenes WLAN „ESP32-Setup“ (Passwort 12345678), dort unter http://192.168.4.1 das WLAN auswählen.
-3. **Dateien kopieren:** In Thonny (*Ansicht → Dateien*) aus dem Ordner `firmware` diese Dateien **und den Ordner `userscripts`** auf den ESP hochladen: `boot.py`, `hw.py`, `main.py`, `core.py`, `matrix.py`, `scripts.py`, `upload.py`, `matrix_draw.py`, `basicweb.py`, `microdot.py`, `index.html`, `webrepl_cfg.py` sowie die eigene `wifi.json`. Vorher in `webrepl_cfg.py` das WebREPL-Passwort ändern.
+3. **Dateien kopieren:** In Thonny (*Ansicht → Dateien*) aus dem Ordner `firmware` diese Dateien **und den Ordner `userscripts`** auf den ESP hochladen: `boot.py`, `hw.py`, `main.py`, `core.py`, `matrix.py`, `scripts.py`, `tape.py`, `tapecodec.py`, `xfer.py`, `matrix_draw.py`, `basicweb.py`, `microdot.py`, `index.html`, `webrepl_cfg.py` sowie die eigene `wifi.json`. Vorher in `webrepl_cfg.py` das WebREPL-Passwort ändern.
 4. **Starten:** RST am ESP drücken. In der Thonny-Shell erscheint die IP-Adresse, dann im Browser **http://&lt;IP-Adresse&gt;:8080** öffnen (das `:8080` nicht vergessen).
+
+## Programme übertragen – direkt oder mit dem Cassetten-Interface 2095
+
+Programme für den 2090 sind `.mic`-Dateien: eine Zeile je Befehl, drei Hex-Ziffern, alles dahinter ist Kommentar. Damit sie nicht Schritt für Schritt eingetippt werden müssen, überträgt das ESP2090 sie – und holt umgekehrt auch Programme aus dem 2090 heraus.
+
+### Script und MIC in der Weboberfläche
+
+Links über dem Editor schaltet die Auswahl **Script | MIC** zwischen Userscripts (Python) und Programmen für den 2090 um. Die Dateizeile ist in beiden Fällen gleich:
+
+- **Load** → *from ESP* lädt eine Datei vom ESP in den Editor, *from PC* eine Datei von deinem Rechner.
+- **Save** → *to ESP* speichert den Editor auf dem ESP, *to PC* lädt ihn als Datei herunter.
+
+Userscripts liegen auf dem ESP im Ordner `userscripts/`, MIC-Programme im Ordner `mics/` (den legt der ESP beim ersten Speichern selbst an). Im MIC-Modus stehen statt **Run** und **Stop** die Auswahl der Übertragung und **Start**. Gesendet wird immer, was gerade im Editor steht. Ein laufendes Userscript und die Matrix stoppt jede Übertragung vorher selbst.
+
+| Auswahl | Weg | Am 2090 |
+|---|---|---|
+| **→ 2090 (via Inputs)** | ESP → Eingänge 1–4 → 2090, ohne 2095 | vorher **HALT PGM 1**, danach **RESET** |
+| **→ 2090 (via 2095)** | ESP spielt das Band → 2095 → 2090 | während des Vortons **HALT PGM 1** |
+| **→ ESP (via 2095)** | 2090 → 2095 → ESP nimmt das Band auf | **HALT PGM 2** |
+
+### Direkt über die Eingänge
+
+Der schnelle Weg, und der übliche: Am 2090 **HALT PGM 1** drücken, das Programm in den Editor laden, **→ 2090 (via Inputs)** wählen und **Start** drücken. Der ESP legt die Befehle Bit für Bit an die Eingänge 1–4, so wie es das 2095 beim Einlesen einer Kassette täte. Das dauert etwa 130 ms pro Befehl. Wenn das Log „done“ meldet, **RESET** am 2090 – fertig. Ein 2095 braucht man dafür nicht.
+
+### Mit dem Cassetten-Interface 2095
+
+Das Cassetten-Interface 2095 speichert Programme als Töne auf einer Kassette. Das ESP2090 kann an seiner DIN-Buchse den Kassettenrecorder spielen: Es nimmt das Band auf und spielt es wieder ab. Interessant ist das vor allem in eine Richtung: **Nur über das 2095 kommt ein Programm aus dem 2090 heraus** (PGM 2 läuft nur mit gestecktem Interface). So lassen sich Programme, die von Hand in den 2090 getippt wurden, als `.mic`-Datei sichern.
+
+![Anschluss des 2095 an die Stiftleiste J2](docs/bilder/2095-anschluss.svg)
+
+**Anschluss:** Drei Leitungen von der DIN-Buchse des 2095 an die Stiftleiste J2 des ESP2090:
+
+| DIN-Buchse 2095 | Funktion | ESP2090 (J2) |
+|---|---|---|
+| Pin 1 | Ausgang zum Recorder (Aufnahme) | über **1 kΩ** an **GPIO1** |
+| Pin 2 | Masse | **GND** |
+| Pin 3 | Eingang vom Recorder (Wiedergabe) | über **10 kΩ** an **GPIO0** |
+
+Am Ausgang des 2095 liegt nur ein Rechteck von etwa 0,25 V; der ESP liest es mit seinem Analogeingang und braucht dafür keine weiteren Bauteile. Der Eingang des 2095 verträgt die 3,3 V von GPIO0 über den 10-kΩ-Widerstand ohne Spannungsteiler.
+
+> **Wichtig:** Das 2095 treibt über sein Flachbandkabel selbst die Eingänge des 2090. Solange es gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und der CD4071 auf dem ESP2090 wird heiß. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
+
+Der Schalter **SW1** am 2095 bestimmt die Richtung: Stellung **1 = Playback** (Band → 2090), Stellung **2 = Record** (2090 → Band).
+
+**Vom 2090 zum ESP (Download):**
+
+1. SW1 auf **2** (Record), im MIC-Modus **→ ESP (via 2095)** wählen und **Start** drücken. Die Weboberfläche fragt nach einem Namen für das Programm.
+2. Der ESP wartet jetzt bis zu 60 Sekunden auf den ersten Ton (der Knopf heißt so lange **Cancel**). In dieser Zeit am 2090 **HALT PGM 2** drücken.
+3. Das 2095 sendet immer alle 256 Programmschritte, knapp eine Sekunde pro Schritt, zusammen etwa 4 Minuten. Ist das Programm kürzer, nach dem letzten Befehl einfach **RESET** am 2090 drücken: Das 2095 gibt dann einen Dauerton aus, und der ESP beendet die Aufnahme nach 3 Sekunden von selbst.
+4. Der ESP übersetzt die Töne zurück in Befehle, speichert sie als `mics/<name>.mic` und lädt das Programm in den Editor. Leere Schritte (000) am Ende fallen weg.
+
+**Vom ESP zum 2090 (Upload über das Band):**
+
+1. SW1 auf **1** (Playback), Programm in den Editor laden, **→ 2090 (via 2095)** wählen und **Start** drücken.
+2. Der ESP beginnt mit einem Vorton von 12 Sekunden, wie eine echte Kassette. In dieser Zeit am 2090 **HALT PGM 1** drücken.
+3. Danach folgen die Befehle, knapp eine Sekunde pro Befehl. Wenn das Log „done“ meldet, **RESET** am 2090.
+
+Während der ESP aufnimmt oder abspielt, steht die Weboberfläche still – das Timing der Töne verträgt keine Unterbrechung. Sie meldet sich danach von selbst wieder. Abbrechen lässt sich nur das Warten auf den ersten Ton, sonst hilft der Reset-Taster des ESP.
+
+**Mithören:** Ist in den Controls rechts das Häkchen **Buzzer** gesetzt, spielt der Buzzer die drei Töne des Bands (480, 960 und 1920 Hz) mit – so klingt es fast wie früher. Das Häkchen schaltet den Buzzer insgesamt ab, also auch `beep()` in Userscripts; die Einstellung wird auf dem ESP gespeichert.
 
 ## Was kann ich damit machen?
 
@@ -149,7 +210,7 @@ Der Spaß liegt wie immer darin, mit diesen Einschränkungen eben doch etwas zu 
 
 ## Userscripts: der ESP2090 als Peripherie
 
-Ein Userscript ist ein kleines Python-Programm, das auf dem ESP2090 läuft und mit dem Microtronic über dessen Ein- und Ausgänge spricht. Du schreibst es im Editor der Weboberfläche oder holst es mit **PC…** von deinem Rechner. **Save** speichert es im Ordner `userscripts` auf dem ESP, **Run** speichert ebenfalls und startet es, **Stop** beendet es. Ein Neuflashen der Firmware ist dafür nie nötig.
+Ein Userscript ist ein kleines Python-Programm, das auf dem ESP2090 läuft und mit dem Microtronic über dessen Ein- und Ausgänge spricht. Du schreibst es im Editor der Weboberfläche (Auswahl **Script**) oder holst es mit **Load** → *from PC* von deinem Rechner. **Save** → *to ESP* speichert es im Ordner `userscripts` auf dem ESP, **Run** speichert ebenfalls und startet es, **Stop** beendet es. Ein Neuflashen der Firmware ist dafür nie nötig.
 
 Welche Funktionen ein Userscript benutzen kann (`setOutputs`, `getInputs`, `beep`, `log`, `tasteG` …), steht in der [Beschreibung der Firmware](firmware/README.md).
 
@@ -200,18 +261,18 @@ Macht ein Autostart-Script Probleme, hilft Thonny: Beim Verbinden unterbricht es
 
 ### Beispiele für Userscripts
 
-Zu jedem Beispiel gehört ein Programm für den 2090 (`.mic`, ausführlich kommentiert, zum Hochladen mit **Upload**) und ein Userscript (`.py`). Die Programme sind kurz genug, um sie auch von Hand einzutippen.
+Zu jedem Beispiel gehört ein Programm für den 2090 (`.mic`, ausführlich kommentiert, zum [Übertragen](#programme-übertragen--direkt-oder-mit-dem-cassetten-interface-2095) in den 2090) und ein Userscript (`.py`). Die Programme sind kurz genug, um sie auch von Hand einzutippen.
 
 **So startest du ein Beispiel:**
 
-1. Den Inhalt der `.py`-Datei in den Editor der Weboberfläche kopieren und unter einem Namen speichern (z. B. `ton.py`) – noch **nicht** starten.
+1. Im Modus **Script** den Inhalt der `.py`-Datei in den Editor der Weboberfläche kopieren und unter einem Namen speichern (z. B. `ton.py`) – noch **nicht** starten.
 2. Das Programm (`.mic`) zum 2090 übertragen:
    1. Am 2090 **HALT PGM 1** drücken – jetzt wartet er auf ein Programm.
-   2. In der Weboberfläche die `.mic`-Datei wählen und **Upload** drücken.
-   3. Die Übertragung abwarten (Meldung in der Statuszeile), dann **RESET** am 2090.
-3. Erst jetzt das Userscript mit **Run** und das Programm auf dem 2090 starten.
+   2. In der Weboberfläche auf **MIC** umschalten, die `.mic`-Datei mit **Load** → *from PC* in den Editor laden, **→ 2090 (via Inputs)** wählen und **Start** drücken.
+   3. Die Übertragung abwarten (Meldung im Log), dann **RESET** am 2090.
+3. Zurück auf **Script**, erst jetzt das Userscript mit **Run** und das Programm auf dem 2090 starten.
 
-Die Reihenfolge ist wichtig: Der Upload benutzt dieselben Ein- und Ausgänge wie Userscript und Programm. Ein laufendes Userscript und die Matrix stoppt der Upload deshalb vorher selbst. Die Matrix muss beim Ausprobieren der Beispiele aus sein.
+Die Reihenfolge ist wichtig: Die Übertragung benutzt dieselben Ein- und Ausgänge wie Userscript und Programm. Ein laufendes Userscript und die Matrix stoppt sie deshalb vorher selbst. Die Matrix muss beim Ausprobieren der Beispiele aus sein.
 
 #### Lauflicht – nur der ESP
 
@@ -526,7 +587,7 @@ Statt mit ACK 14 und Zeichenart 0 kann man die Farbmatrix auch von einem Userscr
 
 demo_matrix liegt hier als kommentierte `.mic`-Datei; Film2090, BerlinUhr2090 und Life2090 haben eigene Repos mit ausführlicher Beschreibung.
 
-**So startest du ein Beispiel:** Am 2090 **HALT PGM 1** drücken, in der Weboberfläche die `.mic`-Datei wählen und **Upload** drücken, Übertragung abwarten, **RESET** am 2090. Dann das Programm auf dem 2090 starten und in der Weboberfläche **LED on** drücken.
+**So startest du ein Beispiel:** Am 2090 **HALT PGM 1** drücken, in der Weboberfläche auf **MIC** umschalten, die `.mic`-Datei mit **Load** → *from PC* laden, **→ 2090 (via Inputs)** wählen und **Start** drücken, Übertragung abwarten, **RESET** am 2090. Dann das Programm auf dem 2090 starten und in der Weboberfläche **LED on** drücken.
 
 ## Die Firmware: wie das ESP2090 innen tickt
 
@@ -550,16 +611,17 @@ Ein Userscript ist für den ESP einfach Text. Beim Start verpackt die Firmware d
 
 [Microdot](https://github.com/miguelgrinberg/microdot) ist ein kleiner Webserver für MicroPython, der aus einer einzigen Datei besteht. Er ist so aufgebaut wie die bekannten Python-Webframeworks: Eine Zeile `@app.get('/status')` über einer Funktion, und schon beantwortet sie diese Adresse. Vor allem aber läuft Microdot selbst auf asyncio. Der Webserver ist also einfach ein weiterer Task neben Matrix, Buzzer und Userscript.
 
-Speicher ist auf dem C3 knapp, und das merkt man an drei Stellen. Die Firmware ist auf mehrere Dateien verteilt (`main.py` für den Webserver, dazu `core.py`, `matrix.py`, `scripts.py`, `upload.py`), weil der ESP jede Datei beim Start aus dem Quelltext übersetzt – eine einzige große Datei hätte dafür nicht genug Speicher.
+Speicher ist auf dem C3 knapp, und das merkt man an drei Stellen. Die Firmware ist auf mehrere Dateien verteilt (`main.py` für den Webserver, dazu `core.py`, `matrix.py`, `scripts.py`, `xfer.py`, `tape.py`, `tapecodec.py`), weil der ESP jede Datei beim Start aus dem Quelltext übersetzt – eine einzige große Datei hätte dafür nicht genug Speicher.
 
 > **Falls der Speicher beim Start doch einmal nicht reicht** (die Seite lädt nicht, Thonny meldet `MemoryError`): Die mit Abstand größte Datei ist `microdot.py`. Man kann sie auf dem PC vorübersetzen, dann muss der ESP sie beim Start nicht mehr übersetzen – das spart beim Start viel Speicher, im Betrieb ändert sich nichts. Dazu `pip install mpy-cross` (am besten in der Version, die zur MicroPython-Version auf dem ESP passt), dann `mpy-cross microdot.py`. Die entstandene `microdot.mpy` auf den ESP laden und `microdot.py` dort **löschen** – liegen beide auf dem ESP, nimmt MicroPython die `.py`. Standardmäßig bleibt alles `.py`, damit jede Datei auf dem ESP lesbar ist. Die Webseite wird in kleinen Stücken verschickt statt am Stück. Der Browser fragt alle 200 ms nach dem Stand, bekommt Log und Matrixbild aber nur, wenn sich etwas geändert hat.
 
-### Zwei Ausnahmen: Matrix und Upload
+### Ausnahmen: Matrix und Übertragungen
 
 Zwei Aufgaben halten sich bewusst nicht an „regelmäßig abgeben“, weil sie auf die Millisekunde genau sein müssen:
 
 - **LED-Matrix:** Während ein Bild ankommt, rund 160 ms im Blockmodus, liest der Matrix-Task die Nibbles im festen Takt und gibt so lange nicht ab. Die Ausgänge des 2090 liest er dabei direkt aus dem GPIO-Register des ESP, alle vier in einem einzigen Zugriff. So gibt es keine Zwischenwerte. Erst nach dem Bild kommen die anderen Tasks dran. Bei laufender Matrix antwortet die Weboberfläche deshalb etwas träger.
-- **Upload zum 2090:** Das Programm geht Bit für Bit über die Eingänge des 2090, so wie früher vom Kassetteninterface 2095. Der 2090 empfängt es mit **PGM 1** (vorher HALT drücken, nach der Übertragung RESET). Das dauert etwa 130 ms pro Befehl, bei 256 Befehlen also gut eine halbe Minute. In dieser Zeit tut der ESP nichts anderes. Ein laufendes Userscript und die Matrix stoppt der Upload deshalb vorher selbst. Trotzdem gilt: erst hochladen, dann Userscript und Programm starten.
+- **Übertragung zum 2090:** Das Programm geht Bit für Bit über die Eingänge des 2090, so wie früher vom Kassetteninterface 2095. Der 2090 empfängt es mit **PGM 1** (vorher HALT drücken, nach der Übertragung RESET). Das dauert etwa 130 ms pro Befehl, bei 256 Befehlen also gut eine halbe Minute. In dieser Zeit tut der ESP nichts anderes. Ein laufendes Userscript und die Matrix stoppt die Übertragung deshalb vorher selbst. Trotzdem gilt: erst übertragen, dann Userscript und Programm starten.
+- **Kassettenton für das 2095:** Bei Aufnahme und Wiedergabe zählt jede Flanke. Die Aufnahme liest den Analogeingang in einer engen Schleife, erkennt die drei Töne an der Länge ihrer Perioden und merkt sich nur, wann der Ton wechselt. Die Wiedergabe stellt die Tonhöhe der Hardware-PWM zu festen Zeitpunkten um, damit sich keine Verzögerung aufsummiert. Für die Dauer der Übertragung, bis zu gut vier Minuten, gibt der ESP nicht ab; erst danach ist die Weboberfläche wieder da.
 
 ### Ohne WLAN
 
@@ -591,7 +653,7 @@ Auch Userscripts schreiben nicht direkt auf die LED-Matrix. Dazwischen sitzt ein
 
 ### Läuft auch ohne ESP2090
 
-Diese Programme laufen auf einem Microtronic ohne jede Erweiterung und brauchen nichts vom ESP2090. Nützlich ist es trotzdem: Mit **Upload** in der Weboberfläche kommt das Programm direkt in den 2090, statt 256 Programmschritte von Hand einzutippen – auch wenn Letzteres natürlich das richtige 80er-Jahre-Gefühl erzeugt.
+Diese Programme laufen auf einem Microtronic ohne jede Erweiterung und brauchen nichts vom ESP2090. Nützlich ist es trotzdem: Mit einer [Übertragung](#programme-übertragen--direkt-oder-mit-dem-cassetten-interface-2095) aus der Weboberfläche kommt das Programm direkt in den 2090, statt 256 Programmschritte von Hand einzutippen – auch wenn Letzteres natürlich das richtige 80er-Jahre-Gefühl erzeugt.
 
 #### [Blackjack2090](https://github.com/rab-berlin/Blackjack2090)
 
