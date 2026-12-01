@@ -236,7 +236,7 @@ Das 2095 speichert Programme als Tonfolgen auf einer Kassette. Das ESP2090-Studi
 - Am Ausgang des 2095 liegt nur ein Signal von maximal 0,25 V; der ESP liest es über einen 1-kΩ-Widerstand mit seinem Analogeingang. 
 - Der Eingang des 2095 wiederum verträgt die 3,3 V von GPIO0 über den 10-kΩ-Widerstand (ohne Spannungsteiler).
 
-**Ganz, ganz wichtig:** Solange das 2095 gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und [der CD4071](#eingänge) auf dem ESP2090 wird sehr schnell sehr heiß - ask me how I know. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
+**Ganz, ganz wichtig:** Solange das 2095 gesteckt ist, darf **keine Verbindung vom ESP2090 (oder irgendetwas anderem) zu den Eingängen 1–4** des 2090 bestehen – sonst arbeiten zwei Ausgänge gegeneinander, und [der CD4071](#eingänge) auf dem ESP2090 wird sehr schnell sehr heiß - ask me how I know 🥵. Die Anleitung des 2095 schreibt das ebenso vor. Also: Verbindungen zu den Eingängen abziehen, dann das 2095 stecken; danach umgekehrt.
 
 Der Umschalter am 2095 bestimmt die Richtung: **PGM 1 = Wiedergabe** (Band → 2090), **PGM 2 = Aufnahme** (2090 → Band). Mit **START** am 2095 beginnt die Übertragung.
 
