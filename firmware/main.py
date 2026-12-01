@@ -540,8 +540,17 @@ async def autostart_task():
     asyncio.create_task(scripts.run_user_script(code))
 
 # ================= MAIN =================
+# Ordner auf dem ESP anlegen, falls sie fehlen (tapes/ nur bei Bedarf, siehe tape.save)
+def make_dirs():
+    for d in ("userscripts", xfer.MIC_DIR):
+        try:
+            os.mkdir(d)
+        except OSError:
+            pass        # gibt es schon
+
 async def main_task():
 
+    make_dirs()
     rotation_load()
     buzzer_load()
 
