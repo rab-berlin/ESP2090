@@ -160,7 +160,7 @@ Die Firmware besteht aus ein paar Python-Dateien auf MicroPython. Das war das Zi
 
 ### Ein Prozessor, viele Aufgaben
 
-Der ESP32-C3 hat nur einen Rechenkern, soll aber vieles gleichzeitig tun: die Weboberfläche bedienen, die [LED-Matrix](#die-led-matrix-als-bildschirm) mit Bildern versorgen, den Buzzer spielen, das WLAN im Auge behalten und dein [Userscript](#userscripts-der-esp2090-als-peripherie) ausführen. MicroPython kennt zwar Threads, aber auch die laufen nie wirklich gleichzeitig. Vor allem kann ein Thread jederzeit unterbrochen werden, auch mitten im Einlesen eines Matrixbilds.
+Der ESP32-C3 hat nur einen Rechenkern, soll aber vieles gleichzeitig tun: die Weboberfläche bedienen, die [LED-Matrix](#die-led-matrix-als-bildschirm) mit Bildern versorgen, den Buzzer quieken lassen, das WLAN im Auge behalten und dein [Userscript](#userscripts-der-esp2090-als-peripherie) ausführen. MicroPython kennt zwar Threads, aber auch die laufen nie wirklich gleichzeitig. Vor allem kann ein Thread jederzeit unterbrochen werden, auch mitten im Einlesen eines Matrixbilds.
 
 Die Firmware nutzt deshalb **asyncio**, also kooperatives Multitasking. Jede Aufgabe ist ein eigener *Task*. Sie arbeitet ein Stück, sagt dann mit `await` „ich warte, mach du mal“, und der nächste Task kommt dran. Wann abgegeben wird, bestimmt jeder Task selbst. Wer sich hier an das gute alte DOS/Windows 3.1 erinnert fühlt, weiß Bescheid...
 
@@ -168,7 +168,11 @@ Das funktioniert nur, wenn alle mitspielen. Ein Task, der nie abgibt, legt alles
 
 ### Userscripts als Task
 
-Ein [Userscript](#userscripts-der-esp2090-als-peripherie) ist für den ESP einfach Text. Beim Start verpackt die Firmware diesen Text in eine `async`-Funktion, übersetzt ihn mit `exec` und startet ihn als Task, gleichrangig neben Webserver, Matrix, Buzzer und WLAN. Darum kann man im Script direkt `await` schreiben, ohne selbst eine Funktion anzulegen. Das Script sieht nur, was die Firmware ihm mitgibt: `setOutputs`, `getInputs`, `waitInputs`, `beep`, `log`, die Web-Taster, die Matrix-Funktionen (Liste in [firmware/README.md](firmware/README.md)). **Stop** bricht den Task ab. Danach setzt die Firmware die Ausgänge auf 0 und schaltet den Ton aus.
+Ein [Userscript](#userscripts-der-esp2090-als-peripherie) ist für das ESP2090-Studio zunächst einmal einfach Text. Beim Start verpackt die Firmware diesen Text in eine `async`-Funktion, übersetzt ihn mit `exec` und startet ihn als Task, gleichrangig neben Webserver, Matrix, Buzzer und WLAN.
+
+Das Script sieht nur, was die Firmware ihm mitgibt: `setOutputs`, `getInputs`, `waitInputs`, `beep`, `log`, die Web-Taster, die Matrix-Funktionen (Liste in [firmware/README.md](firmware/README.md)). 
+
+Das Script endet von alleine, oder **Stop** bricht den Task ab. Danach setzt die Firmware die Ausgänge auf 0 und schaltet den Ton aus.
 
 ### Warum Microdot?
 
