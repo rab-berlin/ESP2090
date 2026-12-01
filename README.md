@@ -150,7 +150,7 @@ Die ernüchternde Antwort: natürlich nicht alles, weil der Programmspeicher des
 
 Der Spaß liegt wie immer darin, mit diesen Einschränkungen eben doch etwas zu schaffen, das "sinnvoll" und funktional ist.
 
-Wie das zusammenspielt, steht in den folgenden Abschnitten: zuerst ein Blick ins Innere der [Firmware](#die-firmware-wie-das-esp2090-innen-tickt), dann, wie [Programme in den 2090 kommen](#programme-übertragen--direkt-oder-mit-dem-cassetten-interface-2095) (und wieder heraus), danach die [Userscripts](#userscripts-der-esp2090-als-peripherie) als frei programmierbare Peripherie und die [LED-Matrix](#die-led-matrix-als-bildschirm) als Bildschirm. Zum Schluss ein paar [Projekte](#projekte-mit-dem-esp2090), die das alles nutzen.
+Wie das zusammenspielt, steht in den folgenden Abschnitten: zuerst ein Blick ins Innere der [Firmware](#die-firmware-wie-das-esp2090-innen-tickt), dann, wie [Programme in den 2090 kommen](#programme-übertragen) (und wieder heraus), danach die [Userscripts](#userscripts-der-esp2090-als-peripherie) als frei programmierbare Peripherie und die [LED-Matrix](#die-led-matrix-als-bildschirm) als Bildschirm. Zum Schluss ein paar [Projekte](#projekte-mit-dem-esp2090), die das alles nutzen.
 
 ## Die Firmware: wie das ESP2090 innen tickt
 
